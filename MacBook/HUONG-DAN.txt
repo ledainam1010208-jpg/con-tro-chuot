@@ -1,0 +1,30 @@
+﻿CON TRỎ CHUỘT - BẢN MACBOOK
+
+Cần macOS 12 trở lên. Dùng được cho cả chip Apple (M1, M2, ...) và chip Intel.
+
+CÀI ĐẶT
+1. Chép tệp ConTroChuot-MacBook.zip sang MacBook (USB, AirDrop hoặc Google Drive), để ở mục Tải về (Downloads).
+2. Nhấp đúp tệp zip để giải nén. Sẽ có thư mục ConTroChuot-MacBook.
+3. Mở Terminal: nhấn Command + dấu cách, gõ Terminal, nhấn Return.
+4. Dán dòng dưới đây rồi nhấn Return:
+
+   bash ~/Downloads/ConTroChuot-MacBook/cai-dat.sh
+
+   Dòng này tự chọn đúng bản cho chip của máy, chép ứng dụng vào thư mục Applications và mở lên.
+   Nếu macOS hỏi cho phép Terminal truy cập thư mục Downloads, chọn Allow (Cho phép).
+
+Vì sao cần Terminal: ứng dụng tự làm, chưa đăng ký với Apple, nên nhấp đúp trực tiếp có thể bị macOS chặn.
+
+SỬ DỤNG
+- Biểu tượng con vật nằm trên thanh menu, góc phải trên màn hình (không có ở Dock).
+- Nhấp vào đó để chọn con vật, kích thước, tạm dừng hoặc thoát.
+- Những lần sau: mở ConTroChuot trong thư mục Applications.
+- Chế độ "Giống video" (chấm đen) là thử nghiệm. macOS không có cách chính thức để thay con trỏ, nên chấm có thể
+  trễ một chút và mũi tên có thể vẫn hiện khi chuột nằm trên Dock. Nếu thấy khó dùng, chọn lại "Chỉ hiện con vật".
+
+GỠ BỎ
+Chọn Thoát trong menu, rồi kéo ConTroChuot trong Applications vào Thùng rác.
+
+NẾU KHÔNG CHẠY
+Gửi lại tệp nhật ký này. Trong Finder nhấn Command + Shift + G rồi dán:
+   ~/Library/Logs/ConTroChuot.log

@@ -1,0 +1,6 @@
+obj/
+bin/
+pub/
+
+# Chứa khung hình từ video của người khác
+so-sanh/so-sanh-voi-video.png
