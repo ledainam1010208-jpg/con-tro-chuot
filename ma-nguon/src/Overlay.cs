@@ -21,6 +21,7 @@ namespace MeoConTro
         readonly Surface surface = new Surface();
         readonly Trail trail = new Trail();
         PrintWindows prints;
+        readonly Touchpad touchpad = new Touchpad(); byte[] packet = new byte[256];
         int pending; volatile bool active = true, quit, paused;
         double last, lastTop; bool shown, down, woken; int clicks, wheel, dpi = 96;
         IntPtr monitor;
@@ -61,9 +62,9 @@ namespace MeoConTro
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            // Chỉ lắng nghe chuột, kể cả khi ứng dụng khác đang dùng; không chặn hay sửa sự kiện gốc.
-            var d = new[] { new Native.RAWINPUTDEVICE { Page = 1, Usage = 2, Flags = 0x100, Target = Handle } };
-            if (!Native.RegisterRawInputDevices(d, 1, Marshal.SizeOf(typeof(Native.RAWINPUTDEVICE)))) throw new System.ComponentModel.Win32Exception();
+            // Chỉ lắng nghe chuột và touchpad, kể cả khi ứng dụng khác đang dùng; không chặn hay sửa sự kiện gốc.
+            var d = new[] { new Native.RAWINPUTDEVICE { Page = 1, Usage = 2, Flags = 0x100, Target = Handle }, new Native.RAWINPUTDEVICE { Page = 0x0D, Usage = 5, Flags = 0x100, Target = Handle } };
+            if (!Native.RegisterRawInputDevices(d, d.Length, Marshal.SizeOf(typeof(Native.RAWINPUTDEVICE)))) throw new System.ComponentModel.Win32Exception();
             prints = new PrintWindows(trail.Prints.Length);
             FindMonitor();
             pacer.Start();
@@ -113,13 +114,25 @@ namespace MeoConTro
 
         void OnRaw(IntPtr handle)
         {
-            Native.RAWINPUT r; int size = Marshal.SizeOf(typeof(Native.RAWINPUT));
-            if (Native.GetRawInputData(handle, 0x10000003, out r, ref size, 24) <= 0 || r.Type != 0) return;
+            Native.RAWINPUT r; int size = 0, small = Marshal.SizeOf(typeof(Native.RAWINPUT));
+            Native.GetRawInputData(handle, 0x10000003, null, ref size, 24);
+            if (size > small) { OnTouchpad(handle, size); return; }        // gói touchpad dài hơn gói chuột
+            if (Native.GetRawInputData(handle, 0x10000003, out r, ref small, 24) <= 0 || r.Type != 0) return;
             bool swapped = Native.GetSystemMetrics(23) != 0;         // người thuận tay trái đổi nút
             int press = swapped ? 4 : 1, release = swapped ? 8 : 2;
             if ((r.ButtonFlags & press) != 0) { down = true; clicks++; }
             if ((r.ButtonFlags & release) != 0) down = false;
             if ((r.ButtonFlags & 0x400) != 0) wheel += r.ButtonData;
+            if (!active) { active = woken = true; wake.Set(); }
+        }
+
+        void OnTouchpad(IntPtr handle, int size)
+        {
+            if (packet.Length < size) packet = new byte[size];
+            if (Native.GetRawInputData(handle, 0x10000003, packet, ref size, 24) <= 0 || BitConverter.ToInt32(packet, 0) != 2) return;
+            int ticks = touchpad.Read(packet);
+            if (ticks == 0) return;
+            wheel += ticks;
             if (!active) { active = woken = true; wake.Set(); }
         }
 

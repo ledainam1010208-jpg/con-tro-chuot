@@ -13,13 +13,43 @@ Con vật 3D chạy theo con trỏ chuột trên toàn màn hình, có bản Win
 | `ma-nguon` | Mã nguồn cả hai bản |
 | `so-sanh` | Ảnh giao diện, các con vật và hiệu ứng |
 
-## Chạy trên MacBook
+## Cách mở ứng dụng
 
-Xem `MacBook\HUONG-DAN.txt`. Bản này chưa được chạy thử trên máy Mac thật.
+### Windows
+
+**Lần đầu**
+
+1. [Tải bộ cài](https://github.com/ledainam1010208-jpg/con-tro-chuot/raw/main/Windows/Cai-dat-Con-Tro-Chuot.exe) rồi nhấp đúp vào tệp vừa tải.
+2. Nếu Windows hiện "Windows protected your PC", chọn **More info**, rồi **Run anyway**. Cảnh báo này hiện ra vì ứng dụng chưa có chữ ký số trả phí.
+3. Chọn **Cài đặt**. Ứng dụng tự mở khi cài xong. Không cần quyền quản trị.
+
+**Những lần sau**, chọn một trong hai cách:
+
+- Nhấp đúp biểu tượng **Con Trỏ Chuột** ngoài Desktop.
+- Nhấn phím `Windows`, gõ **Con Trỏ Chuột**, nhấn Enter.
+
+Muốn ứng dụng tự mở mỗi khi bật máy, bật công tắc **Tự chạy khi mở máy** trong cửa sổ ứng dụng.
+
+**Đã mở mà không thấy cửa sổ?** Nhấp biểu tượng mèo cạnh đồng hồ. Nếu không thấy biểu tượng, chọn mũi tên **^** ở góc phải dưới màn hình.
+
+**Tắt hẳn:** chọn **Thoát hẳn** trong cửa sổ. Dấu X chỉ đóng cửa sổ, con vật vẫn chạy.
+
+Chỉ muốn dùng thử, không cài: tải và mở [ConTroChuot.exe](https://github.com/ledainam1010208-jpg/con-tro-chuot/raw/main/Windows/ConTroChuot.exe).
+
+### MacBook
+
+Đã chạy thử trên máy Mac chip Intel, macOS 15. Trên chip Apple (M1 trở lên) và chế độ chấm đen thì chưa xác nhận.
+
+1. [Tải gói cài](https://github.com/ledainam1010208-jpg/con-tro-chuot/raw/main/MacBook/ConTroChuot-MacBook.zip) vào mục Downloads rồi nhấp đúp để giải nén.
+2. Mở Terminal, dán dòng sau rồi nhấn Return:
+
+       bash ~/Downloads/ConTroChuot-MacBook/cai-dat.sh
+
+3. Những lần sau, mở **ConTroChuot** trong thư mục Applications. Biểu tượng con vật nằm trên thanh menu, góc phải trên màn hình.
+
+Chi tiết hơn trong [HUONG-DAN.txt](MacBook/HUONG-DAN.txt).
 
 ## Dùng trên Windows
-
-Mở `Windows\Cai-dat-Con-Tro-Chuot.exe` rồi chọn Cài đặt. Bộ cài tạo lối tắt ở Start Menu và Desktop, chỉ cài cho tài khoản của bạn, không cần quyền quản trị. Nếu chỉ muốn dùng thử, mở thẳng `Windows\ConTroChuot.exe`.
 
 Trong cửa sổ Con Trỏ Chuột, chọn con vật nào thì con đó ra ngoài chạy theo chuột, các con còn lại ngồi nhà. Ở dưới là kích thước và ba công tắc:
 
@@ -35,7 +65,7 @@ Trong cửa sổ Con Trỏ Chuột, chọn con vật nào thì con đó ra ngoà
 | Dừng 0,5 giây | Ngồi xuống, chớp mắt, động đuôi |
 | Bấm / giữ nút chính | Vỗ một nhịp / vỗ liên tục, nhanh dần |
 | Kéo | Chạy theo |
-| Cuộn xuống / lên | Lộn tới / lộn lùi |
+| Cuộn xuống / lên, bằng bánh xe hoặc hai ngón trên touchpad | Lộn tới / lộn lùi |
 | Vào ô nhập chữ | Mờ đi, hiện lại khi rời ô |
 
 Khi đi và chạy, bàn chân chạm đất để lại dấu mờ dần trong khoảng 1 giây. Khi chọn con khác, con cũ cuộn tròn, xoay một vòng rồi biến thành con mới.
@@ -85,4 +115,4 @@ Thông số cảm giác (kích thước, tốc độ, nhịp vỗ, vòng lăn, c
 
 - Con vật không hiện trên màn hình UAC, màn hình khóa, trò chơi toàn màn hình độc quyền. Menu Start có thể nằm trên con vật.
 - Chỉ mũi tên và bàn tay thành chấm. Con trỏ đổi cỡ, chờ và con trỏ riêng của ứng dụng được giữ nguyên.
-- Chưa kiểm tra: nhiều màn hình, DPI 100%/150% thật, cuộn bằng touchpad, chuột đã đảo nút.
+- Chưa kiểm tra: nhiều màn hình, DPI 100%/150% thật, chuột đã đảo nút, touchpad của hãng khác không theo chuẩn precision touchpad.

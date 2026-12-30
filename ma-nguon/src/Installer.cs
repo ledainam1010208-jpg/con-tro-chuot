@@ -12,7 +12,7 @@ namespace MeoConTro
     /// <summary>Cài và gỡ cho riêng tài khoản này, không cần quyền quản trị. Dùng chung cho bộ cài và ứng dụng.</summary>
     static class Installer
     {
-        public const string AppName = "Con Trỏ Chuột", Version = "2.0.0";
+        public const string AppName = "Con Trỏ Chuột", Version = "2.0.1";
         const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\ConTroChuot";
         public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "ConTroChuot");
         public static readonly string Exe = Path.Combine(Folder, "ConTroChuot.exe");

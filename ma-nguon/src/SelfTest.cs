@@ -262,6 +262,32 @@ namespace MeoConTro
                 Check("vẽ " + one.Name + " cao " + size + " px dưới 8 ms", ms < 8, ms.ToString("0.00") + " ms, khung " + ren.Size + " px");
             }
 
+            // Touchpad: đường vuốt hai ngón ghi lại trên máy thật (touchpad cao 2742 đơn vị), và các động tác không được nhầm thành cuộn.
+            {
+                const double tall = 2742;
+                Func<double[][], int[]> play = path =>
+                {
+                    var g = new TwoFingers(); int up = 0, dn = 0;
+                    for (int i = 0; i + 1 < path.Length; i++)
+                        for (int k = 0; k < 13; k++)                    // máy gửi khoảng 140 gói mỗi giây, mẫu ghi cách nhau 0,1 giây
+                        {
+                            double u = k / 13.0; Func<int, double> at = n => path[i][n] + (path[i + 1][n] - path[i][n]) * u;
+                            int s = g.Frame(new[] { new Finger { Id = 0, X = at(0), Y = at(1) }, new Finger { Id = 1, X = at(2), Y = at(3) } }, 2, tall);
+                            if (s < 0) up++; if (s > 0) dn++;
+                        }
+                    return new[] { up, dn };
+                };
+                int[] rise = play(new[] { new[] { 3024.0, 1341, 2407, 1851 }, new[] { 3057.0, 1166, 2403, 1707 }, new[] { 3067.0, 1005, 2399, 1547 }, new[] { 3105.0, 787, 2419, 1308 }, new[] { 3155.0, 609, 2460, 1085 } });
+                int[] fall = play(new[] { new[] { 3174.0, 404, 2521, 801 }, new[] { 3137.0, 490, 2490, 883 }, new[] { 3067.0, 649, 2420, 1073 }, new[] { 3007.0, 786, 2363, 1263 }, new[] { 2956.0, 910, 2334, 1415 }, new[] { 2850.0, 1243, 2282, 1782 }, new[] { 2764.0, 1544, 2247, 2107 } });
+                Check("touchpad: vuốt hai ngón lên và xuống đều nhận đúng chiều", rise[0] >= 8 && rise[1] == 0 && fall[1] >= 12 && fall[0] == 0, "lên " + rise[0] + " nấc, xuống " + fall[1] + " nấc");
+                int[] slow = play(new[] { new[] { 1000.0, 1000, 1600, 1000 }, new[] { 1000.0, 1030, 1600, 1026 }, new[] { 1002.0, 1062, 1601, 1055 }, new[] { 1003.0, 1095, 1602, 1088 }, new[] { 1003.0, 1130, 1602, 1121 }, new[] { 1003.0, 1166, 1602, 1156 } });
+                int[] rest = play(new[] { new[] { 1000.0, 1000, 1600, 1000 }, new[] { 1008.0, 1012, 1594, 993 }, new[] { 995.0, 990, 1607, 1010 }, new[] { 1004.0, 1009, 1599, 1004 } });
+                int[] pinch = play(new[] { new[] { 1000.0, 900, 1600, 1500 }, new[] { 1100.0, 1050, 1500, 1350 }, new[] { 1200.0, 1150, 1400, 1250 } });
+                int[] side = play(new[] { new[] { 1000.0, 1000, 1600, 1000 }, new[] { 1200.0, 1020, 1800, 1015 }, new[] { 1500.0, 1060, 2100, 1050 }, new[] { 1800.0, 1110, 2400, 1100 } });
+                var one = new TwoFingers(); int single = 0; for (int i = 0; i < 60; i++) single += Math.Abs(one.Frame(new[] { new Finger { Id = 0, X = 1000, Y = 1000 + i * 20 } }, 1, tall));
+                Check("touchpad: vuốt chậm vẫn nhận; để yên, chụm, vuốt ngang, một ngón thì không", slow[1] >= 2 && slow[0] == 0 && rest[0] + rest[1] + pinch[0] + pinch[1] + side[0] + side[1] + single == 0, "chậm " + slow[1] + ", yên " + (rest[0] + rest[1]) + ", chụm " + (pinch[0] + pinch[1]) + ", ngang " + (side[0] + side[1]) + ", một ngón " + single);
+            }
+
             // Cài đặt: lưu rồi đọc lại đúng, tệp lạ hoặc hỏng thì dùng mặc định.
             {
                 string tmp = Path.Combine(Path.GetTempPath(), "ctc-" + Guid.NewGuid().ToString("N"), "a.txt");

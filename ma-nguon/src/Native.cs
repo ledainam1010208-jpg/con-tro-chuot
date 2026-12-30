@@ -48,6 +48,12 @@ namespace MeoConTro
         [DllImport("user32.dll")] public static extern bool DestroyCursor(IntPtr cur);
         [DllImport("user32.dll", SetLastError = true)] public static extern bool RegisterRawInputDevices(RAWINPUTDEVICE[] d, int n, int size);
         [DllImport("user32.dll")] public static extern int GetRawInputData(IntPtr raw, int cmd, out RAWINPUT data, ref int size, int header);
+        [DllImport("user32.dll")] public static extern int GetRawInputData(IntPtr raw, int cmd, byte[] data, ref int size, int header);
+        [DllImport("user32.dll")] public static extern int GetRawInputDeviceInfo(IntPtr device, int cmd, byte[] data, ref int size);
+        [DllImport("hid.dll")] public static extern int HidP_GetCaps(byte[] preparsed, byte[] caps);
+        [DllImport("hid.dll")] public static extern int HidP_GetValueCaps(int type, byte[] caps, ref ushort count, byte[] preparsed);
+        [DllImport("hid.dll")] public static extern int HidP_GetUsageValue(int type, ushort page, ushort group, ushort usage, out uint value, byte[] preparsed, byte[] report, int length);
+        [DllImport("hid.dll")] public static extern int HidP_GetUsages(int type, ushort page, ushort group, ushort[] usages, ref int count, byte[] preparsed, byte[] report, int length);
         [DllImport("user32.dll", SetLastError = true)] public static extern bool UpdateLayeredWindow(IntPtr h, IntPtr dst, ref POINT pos, ref SIZE size, IntPtr src, ref POINT srcPos, int key, ref BLEND blend, int flags);
         [DllImport("user32.dll", SetLastError = true)] public static extern bool UpdateLayeredWindow(IntPtr h, IntPtr dst, IntPtr pos, IntPtr size, IntPtr src, IntPtr srcPos, int key, ref BLEND blend, int flags);
         [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hh, int flags);
