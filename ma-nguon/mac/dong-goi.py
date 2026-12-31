@@ -7,7 +7,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 plist = plistlib.dumps({
     "CFBundleName": "Con Trỏ Chuột", "CFBundleDisplayName": "Con Trỏ Chuột", "CFBundleIdentifier": "vn.nam.controchuot",
     "CFBundleExecutable": "ConTroChuot", "CFBundleIconFile": "AppIcon", "CFBundlePackageType": "APPL", "CFBundleInfoDictionaryVersion": "6.0",
-    "CFBundleShortVersionString": "2.2", "CFBundleVersion": "2.2", "ATSApplicationFontsPath": "fonts", "LSMinimumSystemVersion": "12.0",
+    "CFBundleShortVersionString": "2.3", "CFBundleVersion": "2.3", "ATSApplicationFontsPath": "fonts", "LSMinimumSystemVersion": "12.0",
     "LSUIElement": True, "NSHighResolutionCapable": True, "NSPrincipalClass": "NSApplication"})
 icns = io.BytesIO(); Image.open(icon).convert("RGBA").resize((1024, 1024), 3).save(icns, "ICNS")
 

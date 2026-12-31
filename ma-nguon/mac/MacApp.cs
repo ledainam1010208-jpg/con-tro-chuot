@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using static MeoConTro.Objc;
 
 namespace MeoConTro
@@ -28,7 +29,7 @@ namespace MeoConTro
         static IntPtr window, catLayer, dotLayer, timer, status, transaction, commonModes;   // chỉ tạo sau khi AppKit đã nạp
         static IntPtr[] printLayers; static int[] printLevel;
         static readonly List<IntPtr> skinItems = new List<IntPtr>(), sizeItems = new List<IntPtr>();
-        static IntPtr pauseItem, dotItem, printsItem;
+        static IntPtr pauseItem, dotItem, printsItem, soundItem, voice;
 
         static uint display = uint.MaxValue; static CGRect screen; static double rate;
         static int frame; static bool text, showPanel, catShown, redraw = true; static double dotSize;
@@ -39,6 +40,7 @@ namespace MeoConTro
         public static Skin Skin { get { return brain.Skin; } }
         public static int Size { get; private set; } = 100;
         public static bool Prints { get; private set; } = true;
+        public static bool Sound { get; private set; } = true;
         public static bool Dot { get; private set; }
         public static bool Paused { get; private set; }
         /// <summary>Lời giải thích khi một lựa chọn không áp dụng được; null khi mọi thứ ổn.</summary>
@@ -206,6 +208,7 @@ namespace MeoConTro
                 Down = down, Clicks = (int)Math.Min(2, c - clicks), Wheel = w != wheels ? scrollSign : 0, Hide = text
             };
             clicks = c; wheels = w;
+            if (m.Clicks > 0 && Sound) Cry();
 
             bool was = brain.Active;
             brain.Step(dt, ref m);
@@ -228,6 +231,25 @@ namespace MeoConTro
 
             // Chế độ chấm luôn chạy nhanh để chấm bám sát tay; còn lại nghỉ thì giảm nhịp cho đỡ tốn pin.
             SetRate(Dot || touched || brain.Active || trail.Any ? Fast : Slow);
+        }
+
+        static Task crying = Task.CompletedTask;
+
+        /// <summary>
+        /// Tiếng mới cắt tiếng cũ, nên bấm nhanh thì con vật kêu dồn chứ không chồng tiếng. Lệnh phát của macOS mất 20-60 ms (lần đầu gần 200 ms),
+        /// nên làm lần lượt ở luồng khác để con vật không khựng đúng lúc vỗ.
+        /// </summary>
+        static void Cry()
+        {
+            byte[] wav = Voice.Call(brain.Skin); IntPtr data;
+            fixed (byte* p = wav) data = Send(Send(Class("NSData"), Sel("alloc")), Sel("initWithBytes:length:"), (IntPtr)p, wav.Length);
+            crying = crying.ContinueWith(_ => Guard(() =>
+            {
+                if (voice != IntPtr.Zero) { Send(voice, Sel("stop")); Send(voice, Sel("release")); }
+                voice = Send(Send(Class("NSSound"), Sel("alloc")), Sel("initWithData:"), data);
+                Send(data, Sel("release"));
+                if (voice != IntPtr.Zero) Send(voice, Sel("play"));
+            }));
         }
 
         static void ShowPrints()
@@ -332,7 +354,7 @@ namespace MeoConTro
 
         // ---------- Menu ----------
 
-        public const int Pause = 1, DotMode = 2, PrintsMode = 3, Quit = 4, StartupMode = 5, SkinBase = 100;
+        public const int Pause = 1, DotMode = 2, PrintsMode = 3, Quit = 4, StartupMode = 5, SoundMode = 7, SkinBase = 100;
         const int Open = 6, SizeBase = 1000;
 
         static void BuildMenu()
@@ -346,6 +368,7 @@ namespace MeoConTro
             for (int i = 0; i < Skin.All.Length; i++) skinItems.Add(Item(skins, Skin.All[i].Name, SkinBase + i));
             foreach (int s in Sizes) sizeItems.Add(Item(sizes, s + "%", SizeBase + s));
             printsItem = Item(menu, "Để lại dấu chân", PrintsMode);
+            soundItem = Item(menu, "Kêu khi bấm chuột", SoundMode);
             dotItem = Item(menu, "Đổi con trỏ thành chấm đen", DotMode);
             Separator(menu);
             pauseItem = Item(menu, "Tạm dừng", Pause);
@@ -385,7 +408,7 @@ namespace MeoConTro
         {
             for (int i = 0; i < skinItems.Count; i++) Send(skinItems[i], Sel("setState:"), Skin.All[i] == brain.Skin ? 1 : 0);
             for (int i = 0; i < sizeItems.Count; i++) Send(sizeItems[i], Sel("setState:"), Sizes[i] == Size ? 1 : 0);
-            Send(dotItem, Sel("setState:"), Dot ? 1 : 0); Send(printsItem, Sel("setState:"), Prints ? 1 : 0);
+            Send(dotItem, Sel("setState:"), Dot ? 1 : 0); Send(printsItem, Sel("setState:"), Prints ? 1 : 0); Send(soundItem, Sel("setState:"), Sound ? 1 : 0);
             Send(pauseItem, Sel("setTitle:"), Str(Paused ? "Tiếp tục" : "Tạm dừng"));
             string face = brain.Skin.Kind == Kind.Dog ? "🐶" : brain.Skin.Kind == Kind.Rabbit ? "🐰" : "🐱";
             Send(Send(status, Sel("button")), Sel("setTitle:"), Str(face));
@@ -403,10 +426,11 @@ namespace MeoConTro
             {
                 Paused = !Paused;
                 if (Paused) { HiddenCursor.Show(); trail.Clear(); Send(window, Sel("orderOut:"), IntPtr.Zero); }
-                else { last = clock.Elapsed.TotalSeconds; redraw = true; Send(window, Sel("orderFrontRegardless")); }
+                else { clicks = CGEventSourceCounterForEventType(0, 1); last = clock.Elapsed.TotalSeconds; redraw = true; Send(window, Sel("orderFrontRegardless")); }
             }
             else if (tag == DotMode) Dot = !Dot;
             else if (tag == PrintsMode) Prints = !Prints;
+            else if (tag == SoundMode) Sound = !Sound;
             else if (tag == StartupMode) Problem = Startup.Set(!Startup.Enabled);
             else if (tag >= SizeBase) { Size = tag - SizeBase; redraw = true; }
             else if (tag >= SkinBase) { brain.Skin = Skin.All[tag - SkinBase]; redraw = true; }
@@ -426,6 +450,7 @@ namespace MeoConTro
                     if (kv.Length != 2) continue;
                     if (kv[0] == "che-do") Dot = kv[1] == "cham";
                     if (kv[0] == "dau-chan") Prints = kv[1] != "tat";
+                    if (kv[0] == "tieng-keu") Sound = kv[1] != "tat";
                     if (kv[0] == "con-vat") brain.Skin = Skin.Find(kv[1]) ?? brain.Skin;
                     if (kv[0] == "kich-thuoc" && int.TryParse(kv[1], out v) && Array.IndexOf(Sizes, v) >= 0) Size = v;
                 }
@@ -436,7 +461,7 @@ namespace MeoConTro
 
         static void SaveSettings()
         {
-            try { Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)); File.WriteAllText(SettingsFile, "che-do=" + (Dot ? "cham" : "meo") + "\nkich-thuoc=" + Size + "\ncon-vat=" + brain.Skin.Id + "\ndau-chan=" + (Prints ? "bat" : "tat") + "\n"); }
+            try { Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)); File.WriteAllText(SettingsFile, "che-do=" + (Dot ? "cham" : "meo") + "\nkich-thuoc=" + Size + "\ncon-vat=" + brain.Skin.Id + "\ndau-chan=" + (Prints ? "bat" : "tat") + "\ntieng-keu=" + (Sound ? "bat" : "tat") + "\n"); }
             catch (IOException e) { Log(e.Message); }
             catch (UnauthorizedAccessException e) { Log(e.Message); }
         }

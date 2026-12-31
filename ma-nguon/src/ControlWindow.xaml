@@ -49,6 +49,7 @@
             </StackPanel>
             <StackPanel Grid.Column="2">
                 <CheckBox x:Name="PrintsSwitch" Style="{DynamicResource Switch}" Content="Để lại dấu chân khi chạy" Checked="OnPrints" Unchecked="OnPrints"/>
+                <CheckBox x:Name="SoundSwitch" Style="{DynamicResource Switch}" Content="Kêu khi bấm chuột" Margin="0,16,0,0" Checked="OnSound" Unchecked="OnSound"/>
                 <CheckBox x:Name="DotSwitch" Style="{DynamicResource Switch}" Content="Đổi con trỏ thành chấm đen" Tag="Mũi tên và bàn tay thành một chấm nhỏ như trong video. Tắt đi là con trỏ cũ trở lại." Margin="0,16,0,0" Checked="OnDot" Unchecked="OnDot"/>
                 <CheckBox x:Name="StartupSwitch" Style="{DynamicResource Switch}" Content="Tự chạy khi mở máy" Margin="0,16,0,0" Checked="OnStartup" Unchecked="OnStartup"/>
             </StackPanel>

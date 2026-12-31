@@ -41,6 +41,7 @@
     <None Include="app.manifest" />
     <Page Include="src\*.xaml" />
     <Resource Include="fonts\*.ttf" />
+    <EmbeddedResource Include="tieng\*.wav"><LogicalName>tieng.%(Filename).wav</LogicalName></EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

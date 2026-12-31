@@ -38,7 +38,7 @@ namespace MeoConTro
     static unsafe class Panel
     {
         public const double Scale = 2;                                  // luôn vẽ cho màn Retina, như con vật ngoài màn hình
-        const double W = 844, H = 584, HouseH = 292, SeatTop = 100, SeatH = 246, FeetY = 238, Right = 392, Wide = W - 36 - Right;
+        const double W = 844, H = 626, HouseH = 292, SeatTop = 100, SeatH = 246, FeetY = 238, Right = 392, Wide = W - 36 - Right;
         const int Ink = 0x16322E, InkSoft = 0x4A635E, Amber = 0xBF720C, Off = 0x84988F, White = 0xFFFFFF;
 
         sealed class View { public CGRect Frame; public double Round, Knob; public Action<IntPtr, View> Paint; }
@@ -51,7 +51,7 @@ namespace MeoConTro
         static readonly Stopwatch clock = Stopwatch.StartNew();
 
         static IntPtr window, content, house, timer, buttonClass, headline, sizeText, slider, notice, pause, quit, hovered;
-        static readonly IntPtr[] seats = new IntPtr[Skin.All.Length], switches = new IntPtr[3]; static readonly bool[] on = new bool[3];
+        static readonly IntPtr[] seats = new IntPtr[Skin.All.Length], switches = new IntPtr[4]; static readonly bool[] on = new bool[4];
         static readonly Pet[] pets = new Pet[Skin.All.Length]; static readonly IntPtr[][] tracks = new IntPtr[Skin.All.Length][];
         static Look seatText, seatTextOn, rowText, moreText, mainText, quietText, quietHover, title, small, value, warning;
         static double last;
@@ -141,11 +141,12 @@ namespace MeoConTro
             notice = Label(36, 452, 300, 72);
 
             Switch(0, "Để lại dấu chân khi chạy", null, null, MacApp.PrintsMode, 372, 26);
-            Switch(1, "Đổi con trỏ thành chấm đen", "Con trỏ thành một chấm nhỏ như trong video.", "Đang thử nghiệm trên Mac, tắt đi là con trỏ cũ trở lại.", MacApp.DotMode, 414, 54);
-            Switch(2, "Tự chạy khi mở máy", null, null, MacApp.StartupMode, 484, 26);
+            Switch(1, "Kêu khi bấm chuột", null, null, MacApp.SoundMode, 414, 26);
+            Switch(2, "Đổi con trỏ thành chấm đen", "Con trỏ thành một chấm nhỏ như trong video.", "Đang thử nghiệm trên Mac, tắt đi là con trỏ cũ trở lại.", MacApp.DotMode, 456, 54);
+            Switch(3, "Tự chạy khi mở máy", null, null, MacApp.StartupMode, 526, 26);
 
-            Say(Label(36, 541, 640, 18), "Đóng cửa sổ này thì con vật vẫn chạy. Mở lại từ biểu tượng con vật trên thanh menu.", small);
-            quit = Button("Thoát hẳn", 7, MacApp.Quit, new CGRect(W - 36 - 70, 536, 70, 28), 8, (b, v) => Write("Thoát hẳn", b == hovered ? quietHover : quietText, 0, 5, v.Frame.W));
+            Say(Label(36, 583, 640, 18), "Đóng cửa sổ này thì con vật vẫn chạy. Mở lại từ biểu tượng con vật trên thanh menu.", small);
+            quit = Button("Thoát hẳn", 7, MacApp.Quit, new CGRect(W - 36 - 70, 578, 70, 28), 8, (b, v) => Write("Thoát hẳn", b == hovered ? quietHover : quietText, 0, 5, v.Frame.W));
             Send(window, Sel("center"));
         }
 
@@ -297,7 +298,7 @@ namespace MeoConTro
             Say(sizeText, MacApp.Size + "%", value); SendDouble(slider, Sel("setDoubleValue:"), MacApp.Size);
             Say(notice, MacApp.Problem ?? "", warning);
             Send(pause, Sel("setTitle:"), T(MacApp.Paused ? "Tiếp tục" : "Tạm dừng"));
-            on[0] = MacApp.Prints; on[1] = MacApp.Dot; on[2] = Startup.Enabled;
+            on[0] = MacApp.Prints; on[1] = MacApp.Sound; on[2] = MacApp.Dot; on[3] = Startup.Enabled;
             for (int i = 0; i < seats.Length; i++)
             {
                 Send(seats[i], Sel("setState:"), Skin.All[i] == MacApp.Skin ? 1 : 0);

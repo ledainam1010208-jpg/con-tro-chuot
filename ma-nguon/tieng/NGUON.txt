@@ -1,0 +1,12 @@
+Tiếng kêu của các con vật
+
+Tất cả là bản ghi trên freesound.org, giấy phép CC0 1.0 (dùng tự do, không bắt buộc ghi nguồn).
+Đã cắt gọn, lọc tiếng ù và chỉnh cho nghe to bằng nhau; WAV 16 bit, một kênh, 22050 Hz.
+
+den.wav      Mèo đen       "Cat Meow #3", huw2k8                               https://freesound.org/s/817886/
+cam.wav      Mèo cam       "Cat Meow", Mafon2                                  https://freesound.org/s/436541/
+tam-the.wav  Mèo tam thể   "Cute Kitten Meow", Breviceps                       https://freesound.org/s/448084/
+cho.wav      Chó           "Single Dog Bark (King Charles Spaniel)", JovianSounds  https://freesound.org/s/502655/
+tho.wav      Thỏ           "Mouse Rodent Squeak Whistle", SecureSubset         https://freesound.org/s/800274/
+
+Thỏ thật gần như không kêu, nên dùng một tiếng chít ngắn thay thế.

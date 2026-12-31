@@ -55,9 +55,10 @@ Chi tiết hơn trong [HUONG-DAN.txt](MacBook/HUONG-DAN.txt).
 
 ## Cách dùng
 
-Hai bản có cùng một cửa sổ. Trong cửa sổ Con Trỏ Chuột, chọn con vật nào thì con đó ra ngoài chạy theo chuột, các con còn lại ngồi nhà. Ở dưới là kích thước và ba công tắc:
+Hai bản có cùng một cửa sổ. Trong cửa sổ Con Trỏ Chuột, chọn con vật nào thì con đó ra ngoài chạy theo chuột, các con còn lại ngồi nhà. Ở dưới là kích thước và bốn công tắc:
 
 - **Để lại dấu chân khi chạy**
+- **Kêu khi bấm chuột**: mỗi con một tiếng riêng, mỗi lần cao thấp hơi khác nhau. Cần yên lặng thì tắt công tắc này.
 - **Đổi con trỏ thành chấm đen**: mũi tên và bàn tay thành một chấm như trong video, điểm bấm ở giữa chấm. Tắt đi là con trỏ cũ trở lại. Trên Mac, chức năng này còn thử nghiệm.
 - **Tự chạy khi mở máy**: khởi động cùng máy, không bật cửa sổ.
 
@@ -68,7 +69,7 @@ Hai bản có cùng một cửa sổ. Trong cửa sổ Con Trỏ Chuột, chọn
 | Di chuột | Đi hoặc chạy, xoay người theo hướng chuột |
 | Dừng 0,5 giây | Ngồi xuống, chớp mắt, động đuôi |
 | Để yên thêm 5 giây | Tự chơi: rình và vỗ con trỏ, chạy vòng quanh nó, hoặc chơi đồ chơi. Mèo có cuộn len, chó có bóng tennis, thỏ có cà rốt |
-| Bấm / giữ nút chính | Vỗ một nhịp / vỗ liên tục, nhanh dần |
+| Bấm / giữ nút chính | Kêu một tiếng và vỗ một nhịp / vỗ liên tục, nhanh dần |
 | Kéo | Chạy theo |
 | Cuộn xuống / lên, bằng bánh xe hoặc hai ngón trên touchpad | Lộn tới / lộn lùi |
 | Vào ô nhập chữ | Mờ đi, hiện lại khi rời ô |
@@ -118,7 +119,7 @@ MacBook: cần .NET 10 SDK và Python có Pillow, build được ngay trên Wind
                                          xuất bảng 25 tư thế, thêm "toi" để có nền tối
     ConTroChuot.exe --selftest kq.txt      tự kiểm tra (khoảng 2 phút), ghi kết quả ra tệp
 
-Thông số cảm giác (kích thước, tốc độ, nhịp vỗ, vòng lăn, chiều lăn, thời gian dấu chân, thời gian đổi con) nằm trong `ma-nguon\src\Config.cs`. Màu lông và hoa văn nằm trong `Skins.cs`, dáng từng loài trong `Rig.cs`. Hai bản dùng chung các tệp này. Giao diện bản Windows nằm trong `ControlWindow.xaml` và `Theme.xaml`, bản Mac trong `mac\Panel.cs`. Phông chữ Be Vietnam Pro dùng theo giấy phép OFL, xem `ma-nguon\fonts\OFL.txt`.
+Thông số cảm giác (kích thước, tốc độ, nhịp vỗ, vòng lăn, chiều lăn, thời gian dấu chân, thời gian đổi con) nằm trong `ma-nguon\src\Config.cs`. Màu lông và hoa văn nằm trong `Skins.cs`, dáng từng loài trong `Rig.cs`, tiếng kêu trong thư mục `tieng`. Hai bản dùng chung các tệp này. Giao diện bản Windows nằm trong `ControlWindow.xaml` và `Theme.xaml`, bản Mac trong `mac\Panel.cs`. Phông chữ Be Vietnam Pro dùng theo giấy phép OFL, xem `ma-nguon\fonts\OFL.txt`. Tiếng kêu là bản ghi CC0 từ freesound.org, nguồn từng tiếng trong `ma-nguon\tieng\NGUON.txt`.
 
 ## Giới hạn (Windows)
 

@@ -99,7 +99,7 @@ namespace MeoConTro
             Headline.Text = app.Paused ? "Cả nhà đang nghỉ" : s.Skin.Name + " đang chạy theo con trỏ của bạn";
             PauseButton.Content = app.Paused ? "Tiếp tục" : "Tạm dừng";
             SizeSlider.Value = s.Size; SizeText.Text = s.Size + "%";
-            PrintsSwitch.IsChecked = s.Prints; DotSwitch.IsChecked = s.Dot; StartupSwitch.IsChecked = Startup.Enabled;
+            PrintsSwitch.IsChecked = s.Prints; SoundSwitch.IsChecked = s.Sound; DotSwitch.IsChecked = s.Dot; StartupSwitch.IsChecked = Startup.Enabled;
             Notice.Text = app.Problem ?? ""; Notice.Visibility = app.Problem == null ? Visibility.Collapsed : Visibility.Visible;
             syncing = false;
         }
@@ -108,6 +108,7 @@ namespace MeoConTro
         void OnPause(object sender, RoutedEventArgs e) { app.SetPaused(!app.Paused); }
         void OnSize(object sender, RoutedPropertyChangedEventArgs<double> e) { if (!syncing && IsLoaded) app.SetSize((int)e.NewValue); }
         void OnPrints(object sender, RoutedEventArgs e) { if (!syncing) app.SetPrints(PrintsSwitch.IsChecked == true); }
+        void OnSound(object sender, RoutedEventArgs e) { if (!syncing) app.SetSound(SoundSwitch.IsChecked == true); }
         void OnDot(object sender, RoutedEventArgs e) { if (!syncing) app.SetDot(DotSwitch.IsChecked == true); }
         void OnStartup(object sender, RoutedEventArgs e) { if (!syncing) app.SetStartup(StartupSwitch.IsChecked == true); }
         void OnQuit(object sender, RoutedEventArgs e) { app.Quit(); }

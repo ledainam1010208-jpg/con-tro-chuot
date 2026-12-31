@@ -20,6 +20,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
-    <Compile Include="..\src\Config.cs;..\src\Skins.cs;..\src\Brain.cs;..\src\Rig.cs;..\src\Renderer.cs;..\src\Trail.cs;..\src\Sitter.cs" />
+    <Compile Include="..\src\Config.cs;..\src\Skins.cs;..\src\Brain.cs;..\src\Rig.cs;..\src\Renderer.cs;..\src\Trail.cs;..\src\Sitter.cs;..\src\Voice.cs" />
+    <EmbeddedResource Include="..\tieng\*.wav"><LogicalName>tieng.%(Filename).wav</LogicalName></EmbeddedResource>
   </ItemGroup>
 </Project>

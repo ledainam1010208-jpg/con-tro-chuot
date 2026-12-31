@@ -32,7 +32,7 @@ namespace MeoConTro
         public void Redraw() { redraw = true; wake.Set(); }
 
         public double SizeFactor = 1;
-        public bool Prints = true;
+        public bool Prints = true, Sound = true;
         /// <summary>DPI hoặc bộ con trỏ hệ thống vừa đổi, cần tạo lại chấm.</summary>
         public event Action CursorStale;
         public event Action RestoreRequested;
@@ -120,7 +120,7 @@ namespace MeoConTro
             if (Native.GetRawInputData(handle, 0x10000003, out r, ref small, 24) <= 0 || r.Type != 0) return;
             bool swapped = Native.GetSystemMetrics(23) != 0;         // người thuận tay trái đổi nút
             int press = swapped ? 4 : 1, release = swapped ? 8 : 2;
-            if ((r.ButtonFlags & press) != 0) { down = true; clicks++; }
+            if ((r.ButtonFlags & press) != 0) { down = true; clicks++; if (Sound && !paused) Speaker.Cry(brain.Skin); }
             if ((r.ButtonFlags & release) != 0) down = false;
             if ((r.ButtonFlags & 0x400) != 0) wheel += r.ButtonData;
             if (!active) { active = woken = true; wake.Set(); }

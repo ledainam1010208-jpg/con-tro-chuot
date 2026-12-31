@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 
 namespace MeoConTro
@@ -60,8 +60,8 @@ namespace MeoConTro
         [DllImport(CF)] public static extern IntPtr CFDataCreate(IntPtr allocator, IntPtr bytes, nint length);
         [DllImport(CF)] public static extern void CFRelease(IntPtr o);
 
-        static readonly Dictionary<string, IntPtr> sels = new Dictionary<string, IntPtr>();
-        public static IntPtr Sel(string name) { IntPtr s; if (!sels.TryGetValue(name, out s)) sels[name] = s = sel_registerName(name); return s; }
+        static readonly ConcurrentDictionary<string, IntPtr> sels = new ConcurrentDictionary<string, IntPtr>();       // luồng phát tiếng cũng dùng
+        public static IntPtr Sel(string name) { return sels.GetOrAdd(name, sel_registerName); }
         public static IntPtr Class(string name)
         {
             IntPtr c = objc_getClass(name);

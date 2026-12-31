@@ -12,7 +12,7 @@ namespace MeoConTro
         public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MeoConTro");
         public static readonly string DefaultFile = Path.Combine(Folder, "cai-dat.txt");
 
-        public bool Dot, Prints = true;
+        public bool Dot, Prints = true, Sound = true;
         public int Size = 100;
         public Skin Skin = Skin.All[0];
         /// <summary>Chưa có tệp cài đặt: người dùng mở ứng dụng lần đầu.</summary>
@@ -30,6 +30,7 @@ namespace MeoConTro
                     if (kv.Length != 2) continue;
                     if (kv[0] == "che-do") s.Dot = kv[1] == "cham";
                     if (kv[0] == "dau-chan") s.Prints = kv[1] != "tat";
+                    if (kv[0] == "tieng-keu") s.Sound = kv[1] != "tat";
                     if (kv[0] == "con-vat") s.Skin = Skin.Find(kv[1]) ?? s.Skin;
                     if (kv[0] == "kich-thuoc" && int.TryParse(kv[1], out v) && Array.IndexOf(Sizes, v) >= 0) s.Size = v;
                 }
@@ -44,7 +45,7 @@ namespace MeoConTro
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
-                File.WriteAllText(file, "che-do=" + (Dot ? "cham" : "meo") + "\r\nkich-thuoc=" + Size + "\r\ncon-vat=" + Skin.Id + "\r\ndau-chan=" + (Prints ? "bat" : "tat") + "\r\n");
+                File.WriteAllText(file, "che-do=" + (Dot ? "cham" : "meo") + "\r\nkich-thuoc=" + Size + "\r\ncon-vat=" + Skin.Id + "\r\ndau-chan=" + (Prints ? "bat" : "tat") + "\r\ntieng-keu=" + (Sound ? "bat" : "tat") + "\r\n");
             }
             catch (IOException) { }                                  // không lưu được thì lần sau dùng lựa chọn cũ
             catch (UnauthorizedAccessException) { }

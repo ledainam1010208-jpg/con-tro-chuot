@@ -318,13 +318,24 @@ namespace MeoConTro
             {
                 string tmp = Path.Combine(Path.GetTempPath(), "ctc-" + Guid.NewGuid().ToString("N"), "a.txt");
                 bool fresh = Settings.Load(tmp).FirstRun;
-                new Settings { Dot = true, Prints = false, Size = 175, Skin = Skin.Find("tho") }.Save(tmp);
+                new Settings { Dot = true, Prints = false, Sound = false, Size = 175, Skin = Skin.Find("tho") }.Save(tmp);
                 Settings s = Settings.Load(tmp);
-                bool same = s.Dot && !s.Prints && s.Size == 175 && s.Skin.Id == "tho" && !s.FirstRun;
+                bool same = s.Dot && !s.Prints && !s.Sound && s.Size == 175 && s.Skin.Id == "tho" && !s.FirstRun;
                 File.WriteAllText(tmp, "che-do=cham\r\nkich-thuoc=100\r\n"); Settings old = Settings.Load(tmp);      // tệp của bản đầu tiên
                 File.WriteAllText(tmp, "kich-thuoc=9999\r\ncon-vat=rong\r\n===\r\nxyz"); Settings bad = Settings.Load(tmp);
                 Directory.Delete(Path.GetDirectoryName(tmp), true);
-                Check("cài đặt lưu và đọc lại đúng, tệp cũ và tệp hỏng vẫn dùng được", fresh && same && old.Dot && old.Prints && old.Size == 100 && bad.Size == 100 && bad.Skin == Skin.All[0]);
+                Check("cài đặt lưu và đọc lại đúng, tệp cũ và tệp hỏng vẫn dùng được", fresh && same && old.Dot && old.Prints && old.Sound && old.Size == 100 && bad.Size == 100 && bad.Skin == Skin.All[0]);
+            }
+
+            // Tiếng kêu: con nào cũng có tệp đúng định dạng, ngắn, không câm, không vỡ tiếng; mỗi lần cao thấp hơi khác nhau.
+            foreach (Skin one in Skin.All)
+            {
+                int low = int.MaxValue, high = 0, peak = 0; byte[] wav = null;
+                for (int i = 0; i < 200; i++) { wav = Voice.Call(one); int rate = BitConverter.ToInt32(wav, 24); low = Math.Min(low, rate); high = Math.Max(high, rate); if (BitConverter.ToInt32(wav, 28) != rate * 2) peak = 99999; }
+                for (int i = 44; i < wav.Length; i += 2) peak = Math.Max(peak, Math.Abs((int)BitConverter.ToInt16(wav, i)));
+                double seconds = (wav.Length - 44) / 44100.0;
+                Check("tiếng kêu " + one.Name, Encoding.ASCII.GetString(wav, 0, 4) == "RIFF" && Encoding.ASCII.GetString(wav, 36, 4) == "data" && BitConverter.ToInt32(wav, 40) == wav.Length - 44
+                    && seconds > 0.15 && seconds < 0.7 && peak > 6000 && peak < 20000 && low >= 20727 && high <= 23373 && high - low > 1500, seconds.ToString("0.00") + " giây, " + low + "-" + high + " Hz, đỉnh " + peak);
             }
 
             log.AppendLine(failed == 0 ? "TẤT CẢ ĐẠT" : failed + " MỤC HỎNG");
