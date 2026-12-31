@@ -45,6 +45,11 @@ namespace MeoConTro
 
         public const double MorphStart = 0.12, MorphEnd = 0.58;    // lông con cũ quét sang con mới trong lúc xoay
         public const double SparkStart = 0.30, SparkEnd = 0.95;
+        public const double PlayDelay = 5.0;        // ngồi yên bao lâu thì tự chơi
+        public const double PlayRestMin = 7, PlayRestMax = 14;     // nghỉ giữa hai lần chơi
+        public const int PlayTimes = 5;             // chơi chừng này lần mà vẫn vắng người thì chơi thưa hẳn, đỡ tốn pin
+        public const double PlayRestLong = 50;
+
         public const double MorphSpin = 1.35;       // xoay nhanh hơn khi lăn thường
     }
 }

@@ -120,7 +120,7 @@ namespace MeoConTro
             }
             // 6. Ngồi sau 0,5 s; bật dậy khi có chuyển động; nghỉ hẳn thì ngừng vẽ.
             {
-                var b = new Brain(1, skin); var m = NewInput(h); Go(b, ref m, 0.5, 0, 3);
+                var b = new Brain(1, skin) { Playful = false }; var m = NewInput(h); Go(b, ref m, 0.5, 0, 3);
                 Go(b, ref m, 0.55, 0, 0); bool early = b.Pose.Sit < 0.05;
                 Go(b, ref m, 0.5, 0, 0); bool sat = b.Pose.Sit == 1; int idle = 0, all = 0;
                 Go(b, ref m, 6, 0, 0, () => { all++; if (!b.Active) idle++; });
@@ -131,7 +131,7 @@ namespace MeoConTro
             // Nhịp nghỉ thật của ứng dụng: 10 lần/giây, chỉ nhanh lên khi có cử động. Trong 60 giây phải thấy cả chớp mắt lẫn động đuôi.
             foreach (int deg in new[] { 170, 135, 90, 45, 10 })
             {
-                var b = new Brain(3); var m = NewInput(65); Go(b, ref m, 0.5, deg, 3); Go(b, ref m, 1.5, 0, 0);
+                var b = new Brain(3) { Playful = false }; var m = NewInput(65); Go(b, ref m, 0.5, deg, 3); Go(b, ref m, 1.5, 0, 0);
                 int blinks = 0, flicks = 0, tailPixels = 0; double shut = 1, swing = 0; bool f0 = false; int[] still = null;
                 for (double t = 0; t < 60;)
                 {
@@ -260,6 +260,32 @@ namespace MeoConTro
                 for (int i = 0; i < 100; i++) Rig.Draw(ren, ref b.Pose, size);
                 double ms = w.Elapsed.TotalMilliseconds / 100;
                 Check("vẽ " + one.Name + " cao " + size + " px dưới 8 ms", ms < 8, ms.ToString("0.00") + " ms, khung " + ren.Size + " px");
+            }
+
+            // Tự chơi: đúng lúc, đủ hai kiểu, không che con trỏ, hình không bị cắt, và dừng ngay khi có người.
+            foreach (Skin one in Skin.All)
+            {
+                double first = -1, worst = 0, toyGone = 0; bool tease = false, toy = false, inside = true, still = true, stops = true; int worstAt = 0;
+                for (int deg = 0; deg < 360; deg += 15)
+                {
+                    var b = new Brain(deg + 1, one); var m = NewInput(65); m.L = m.T = -400; m.R = m.B = 400; double t = 0; int n = 0;
+                    Go(b, ref m, 0.5, deg, 3); m.X = m.Y = 0; Go(b, ref m, 1.3, 0, 0); double x0 = m.X;
+                    Go(b, ref m, 30, 0, 0, () =>
+                    {
+                        t += 1 / 240.0; if (b.Playing && first < 0) first = t; if (b.PlayingWithToy) toy = true; else if (b.Playing) tease = true;
+                        if (!b.Playing || n++ % 12 != 0) return;
+                        double c = Covered(ren, b, 65); if (b.Pose.Strike < 0.3 && c > worst) { worst = c; worstAt = deg; }
+                        for (int i = 0; i < ren.Size; i++) foreach (int e in new[] { i, (ren.Size - 1) * ren.Size + i, i * ren.Size, i * ren.Size + ren.Size - 1 }) if (((ren.Pixels[e] >> 24) & 255) > 60) inside = false;
+                    });
+                    // Có người động vào giữa lúc chơi
+                    double wait = 0; while (!b.PlayingWithToy && wait < 60) { Go(b, ref m, 0.25, 0, 0); wait += 0.25; }
+                    Go(b, ref m, 1.5, 0, 0); double gone = 0; int k = 0; Go(b, ref m, 0.5, 40, 5, () => { k++; if (b.Pose.Toy != Toy.None) gone = k / 240.0; });
+                    toyGone = Math.Max(toyGone, gone); if (b.Playing || b.Pose.Sit > 0 || b.Pose.Move < 0.5) stops = false;
+                }
+                var h2 = new Brain(5, one); var mh = NewInput(65); Go(h2, ref mh, 0.5, 0, 3); mh.Hide = true; Go(h2, ref mh, 12, 0, 0, () => { if (h2.Playing) still = false; });
+                Check(one.Name + ": ngồi yên 5 giây thì tự chơi, đủ cả hai kiểu", first > 4.3 && first < 5.3 && tease && toy, "bắt đầu sau " + first.ToString("0.0") + " s");
+                Check(one.Name + ": lúc chơi không che con trỏ, không bị cắt hình", worst <= 0.10 && inside, "che nhiều nhất " + worst.ToString("0.00") + " ở " + worstAt + "°" + (inside ? "" : ", bị cắt"));
+                Check(one.Name + ": động chuột là bỏ chơi ngay; ở ô nhập chữ thì không chơi", stops && still && toyGone < 0.25, "đồ chơi biến mất sau " + toyGone.ToString("0.00") + " s");
             }
 
             // Touchpad: đường vuốt hai ngón ghi lại trên máy thật (touchpad cao 2742 đơn vị), và các động tác không được nhầm thành cuộn.

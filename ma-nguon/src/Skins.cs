@@ -4,7 +4,7 @@ namespace MeoConTro
 {
     enum Kind { Cat, Dog, Rabbit }
 
-    static class Part { public const int Body = 0, Head = 1, Ear = 2, FrontL = 3, FrontR = 4, HindL = 5, HindR = 6, Tail = 7, Nose = 8, Spark = 9; }
+    static class Part { public const int Body = 0, Head = 1, Ear = 2, FrontL = 3, FrontR = 4, HindL = 5, HindR = 6, Tail = 7, Nose = 8, Spark = 9, Toy = 10; }
 
     /// <summary>
     /// Một con vật: dáng (Kind) và bộ lông. Màu được tính trên bề mặt 3D nên vằn và mảng xoay theo thân.
@@ -29,6 +29,9 @@ namespace MeoConTro
         };
 
         public static Skin Find(string id) { return Array.Find(All, s => s.Id == id); }
+
+        /// <summary>Màu cuộn len của từng con mèo.</summary>
+        public int YarnColor { get { return Black ? 0xDE4650 : Id == "cam" ? 0x4A8AD8 : 0xE56C9E; } }
 
         /// <summary>Màu dấu chân; mèo tam thể để lại dấu hai màu.</summary>
         public int PrintColor(int foot)

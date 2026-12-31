@@ -16,9 +16,16 @@ namespace MeoConTro
         public double Lid;                  // 1 = mở mắt, 0 = nhắm
         public double DotX, DotY;           // chấm so với tâm mèo, theo H
         public Skin Skin, Next;             // con đang hiện; Next khác null khi đang đổi con
+        public double AimX, AimY;           // chỗ vỗ chân: con trỏ, hoặc đồ chơi khi đang chơi
+        public double Crouch, Wiggle, Eat;  // rình mồi, lắc mông, cúi gặm
+        public Toy Toy;
+        public V3 ToyAt;                    // tâm đồ chơi so với tâm con vật trên mặt đất: phải, về phía người xem, lên cao
+        public double ToyDir, ToyRoll, ToySize, ToyLeft;
         public double Wipe, Spark;          // tiến độ quét lông và đốm sáng, 0..1
         public Skin Shown { get { return Next != null && Wipe >= 0.5 ? Next : Skin; } }
     }
+
+    enum Toy { None, Yarn, Ball, Carrot }
 
     /// <summary>Khung xương 3D, dùng chung cho mèo, chó và thỏ. Trục thân: X tới trước, Y sang trái, Z lên trên, đơn vị H.</summary>
     static class Rig
@@ -104,6 +111,13 @@ namespace MeoConTro
             V3 mid = Mix(j.Mid, ref p) + P(0.02 * k, 0, bob * 0.5 + hop - 0.03 * dip + 0.05 * rear);
             V3 chest = Mix(j.Chest, ref p) + P(0.045 * dip - 0.03 * w, 0, -bob * 0.8 + hop + tilt - 0.075 * dip + 0.11 * rear + 0.02 * w);
             V3 head = Mix(j.Head, ref p) + P(0.02 * dip - 0.085 * w, -p.Paw * 0.02 * w, -bob * 0.4 + hop + tilt - 0.085 * dip + 0.09 * rear + 0.035 * w);
+            if (p.Crouch > 0 || p.Eat > 0)
+            {
+                double c = p.Crouch, e = p.Eat, sway = p.Wiggle * 0.035 * c;
+                hip = hip + P(0, sway, 0.015 * c); mid = mid + P(0, sway * 0.5, -0.02 * c);
+                chest = chest + P(0.02 * c, 0, -0.075 * c - 0.05 * e);
+                head = head + P(0.03 * c + 0.07 * e, 0, -0.12 * c - (head.Z - 0.235) * e);
+            }
             double rHip = Mix(j.RHip, ref p), rMid = Mix(j.RMid, ref p), rChest = Mix(j.RChest, ref p), rNeck = Mix(j.RNeck, ref p);
 
             V3 spine = (chest - hip).Unit(), back = P(-spine.Z, 0, spine.X);
@@ -114,7 +128,8 @@ namespace MeoConTro
             Limb(r, v, chest, rChest, neck, rNeck);
             Limb(r, v, neck, rNeck, head, j.RJoin);
 
-            DrawHead(r, v, ref p, head, dip, skin);
+            DrawHead(r, v, ref p, head, dip + 0.30 * p.Crouch + 0.75 * p.Eat, skin);
+            DrawToy(r, ref p, skin);
             DrawLegs(r, v, ref p, hip, chest, paw, skin.Kind, hop);
             if (hops) r.Ball(v.At(hip + P(-rHip * 0.90, 0, 0.035)), 0.078 * Grow, Part.Tail);   // đuôi bông
             else DrawTail(r, v, ref p, hip, rHip, skin.Kind == Kind.Dog);
@@ -144,12 +159,47 @@ namespace MeoConTro
 
         static V3 StrikePoint(ref Pose p, View v)
         {
-            double len = Math.Sqrt(p.DotX * p.DotX + p.DotY * p.DotY);
+            double len = Math.Sqrt(p.AimX * p.AimX + p.AimY * p.AimY);
             double stop = Math.Max(0, 1 - (Config.DotDiameter / 2 + 0.070) / Math.Max(len, 0.2));   // dừng sát vành chấm
-            double sx = p.DotX * stop / Grow, sy = p.DotY * stop / Grow - 0.5 * CosE;              // sy tính từ mặt đất tại gốc
+            double sx = p.AimX * stop / Grow, sy = p.AimY * stop / Grow - 0.5 * CosE;              // sy tính từ mặt đất tại gốc
             double wd = Clamp((sy + 0.06 * CosE) / SinE, -0.22, 0.60);
             double z = Clamp((wd * SinE - sy) / CosE, 0.05, 1.05);
             return P(sx * v.CosY + wd * v.SinY, sx * v.SinY - wd * v.CosY, z);
+        }
+
+        /// <summary>Điểm trên mặt đất (phải, về phía người xem, cao) đổi ra màn hình, theo H so với tâm con vật.</summary>
+        public static V3 Ground(V3 g) { return new V3(g.X, g.Y * SinE - g.Z * CosE + 0.5 * CosE, g.Y * CosE + (g.Z - BallZ) * SinE) * Grow; }
+
+        public static double ToyRadius(Toy t) { return t == Toy.Yarn ? 0.115 : t == Toy.Ball ? 0.090 : 0.055; }
+
+        static void DrawToy(Renderer r, ref Pose p, Skin skin)
+        {
+            r.ToyShadow = 0;
+            if (p.Toy == Toy.None || p.ToySize <= 0) return;
+            double k = p.ToySize, rad = ToyRadius(p.Toy) * k;
+            var v = new View { CosY = Math.Cos(p.ToyDir), SinY = Math.Sin(p.ToyDir), CosR = Math.Cos(p.ToyRoll), SinR = Math.Sin(p.ToyRoll) };
+            V3 c = p.ToyAt, along = P(Math.Cos(p.ToyDir), Math.Sin(p.ToyDir), 0), across = P(-along.Y, along.X, 0), foot = Ground(P(c.X, c.Y, 0));
+            r.YarnColor = skin.YarnColor;
+            r.SetToyFrame(v.Turn(P(1, 0, 0)), v.Turn(P(0, 1, 0)), v.Turn(P(0, 0, 1)));
+            r.ToyShadowX = foot.X + 0.03; r.ToyShadowY = foot.Y; r.ToyShadow = (p.Toy == Toy.Carrot ? 0.17 * p.ToyLeft + 0.05 : rad * 1.25) * k * (1 - 0.5 * Math.Min(1, c.Z));
+            if (p.Toy == Toy.Carrot)
+            {
+                // Củ nằm ngang trước mặt, bị gặm ngắn dần từ phía chóp, chỗ gặm luôn ở trước miệng
+                double len = 0.30 * p.ToyLeft;
+                V3 tip = c - across * (0.10 * p.ToyLeft), top = tip + across * len; double thin = 0.054 - 0.036 * p.ToyLeft;
+                r.Limb(Ground(tip), thin * k * Grow, Ground(top), 0.056 * k * Grow, Part.Toy, 2, 2);
+                for (int i = -1; i <= 1; i++) r.Limb(Ground(top), 0.018 * k * Grow, Ground(top + across * 0.12 + along * (i * 0.05) + P(0, 0, 0.05 + 0.03 * (i & 1))), 0.012 * k * Grow, Part.Toy, 3, 3);
+                return;
+            }
+            r.Ball(Ground(c), rad * Grow, Part.Toy, p.Toy == Toy.Yarn ? 0 : 1);
+            if (p.Toy != Toy.Yarn) return;
+            // Sợi len lòng thòng phía ngoài
+            V3 at = P(c.X, c.Y, 0.012) + along * (rad * 0.7);
+            for (int i = 1; i <= 5; i++)
+            {
+                V3 to = P(c.X, c.Y, 0.012) + along * (rad * 0.7 + 0.034 * i * k) + across * (0.035 * Math.Sin(i * 1.1 + p.ToyRoll * 0.4) * k);
+                r.Limb(Ground(at), 0.013 * Grow * k, Ground(to), 0.013 * Grow * k, Part.Toy, 4, 4); at = to;
+            }
         }
 
         static void DrawHead(Renderer r, View v, ref Pose p, V3 h, double dip, Skin skin)

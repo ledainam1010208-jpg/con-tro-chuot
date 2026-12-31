@@ -46,7 +46,9 @@ namespace MeoConTro
         static readonly int[] SparkColors = { 0xFFD45C, 0xFFFFFF, 0xFFA0B8, 0x90DAFF };
 
         // Bóng dưới chân
-        public double ShadowX, ShadowY, ShadowLong, ShadowWide, ShadowAngle, ShadowAlpha, GroundSin, Sheen;
+        public double ShadowX, ShadowY, ShadowLong, ShadowWide, ShadowAngle, ShadowAlpha, GroundSin, Sheen, ToyShadow, ToyShadowX, ToyShadowY;
+        public int YarnColor; V3 toyX, toyY, toyZ;
+        public void SetToyFrame(V3 x, V3 y, V3 z) { toyX = x; toyY = y; toyZ = z; }
 
         static readonly V3 Light = new V3(-0.30, -0.72, 0.62).Unit();
 
@@ -166,6 +168,11 @@ namespace MeoConTro
                         double lx = (wx * ca + wd * sa) / ShadowLong, ly = (wx * sa - wd * ca) / ShadowWide;
                         double q = lx * lx + ly * ly, shadow = 0;
                         if (q < 1) { double t = 1 - q; shadow = ShadowAlpha * t * t * (3 - 2 * t); }
+                        if (ToyShadow > 0)
+                        {
+                            double tx = ((x + 0.5 - Size * 0.5) / hpx - ToyShadowX) / ToyShadow, ty = ((y + 0.5 - Size * 0.5) / hpx - ToyShadowY) / (ToyShadow * GroundSin), tq = 1 - tx * tx - ty * ty;
+                            if (tq > 0) shadow = Math.Max(shadow, 0.26 * tq * tq * (3 - 2 * tq));
+                        }
 
                         int near = 0;
                         for (int dy = -1; dy <= 1; dy++)
@@ -188,11 +195,30 @@ namespace MeoConTro
             }
         }
 
+        /// <summary>Màu đồ chơi: 0 cuộn len, 1 bóng tennis, 2 củ cà rốt, 3 lá, 4 sợi len. Hoa văn xoay theo đồ chơi khi lăn.</summary>
+        int ToyColor(int what, V3 n)
+        {
+            if (what == 2) return 0xF0822E;
+            if (what == 3) return 0x58A84A;
+            if (what == 4) return YarnColor;
+            double a = n.Dot(toyX), b = n.Dot(toyY), c = n.Dot(toyZ);
+            if (what == 1) return Math.Abs(c - 0.55 * Math.Sin(2 * Math.Atan2(b, a))) < 0.13 ? 0xFAFAF0 : 0xC6DC3C;
+            // Các lớp sợi quấn theo ba hướng khác nhau
+            double wind = c > 0.35 ? a + b * 0.6 : a > 0 ? b * 0.9 + c * 0.7 : c - b * 0.8;
+            return Math.Sin(wind * 24) > 0.45 ? (YarnColor >> 1) & 0x7F7F7F | 0x202020 : YarnColor;
+        }
+
         static void Add(int c, double k, ref double r, ref double g, ref double b) { r += ((c >> 16) & 255) * k; g += ((c >> 8) & 255) * k; b += (c & 255) * k; }
 
         void Shade(int k, double x, double y, double z, ref double r, ref double g, ref double b)
         {
             if (part[k] == Part.Spark) { Add(SparkColors[(int)along[k]], 1, ref r, ref g, ref b); return; }
+            if (part[k] == Part.Toy)
+            {
+                double iv = 1.0 / br[k]; V3 m = new V3((x - bx[k]) * iv, (y - by[k]) * iv, (z - bz[k]) * iv);
+                Add(ToyColor((int)along[k], m), (0.58 + 0.22 * (m.Dot(Light) + 1)) * (0.84 + 0.16 * Math.Min(1, m.Z * 2)), ref r, ref g, ref b);
+                return;
+            }
             Skin skin = Skin;
             if (Next != null)
             {

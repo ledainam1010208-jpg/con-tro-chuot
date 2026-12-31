@@ -63,6 +63,7 @@ Trong cửa sổ Con Trỏ Chuột, chọn con vật nào thì con đó ra ngoà
 |---|---|
 | Di chuột | Đi hoặc chạy, xoay người theo hướng chuột |
 | Dừng 0,5 giây | Ngồi xuống, chớp mắt, động đuôi |
+| Để yên thêm 5 giây | Tự chơi: rình và vỗ con trỏ, chạy vòng quanh nó, hoặc chơi đồ chơi. Mèo có cuộn len, chó có bóng tennis, thỏ có cà rốt |
 | Bấm / giữ nút chính | Vỗ một nhịp / vỗ liên tục, nhanh dần |
 | Kéo | Chạy theo |
 | Cuộn xuống / lên, bằng bánh xe hoặc hai ngón trên touchpad | Lộn tới / lộn lùi |
@@ -75,6 +76,8 @@ Riêng chó vẫy đuôi khi đi và khi ngồi; thỏ di chuyển bằng cách 
 ![Năm con vật ở các tư thế](so-sanh/cac-con-vat.png)
 
 ![Dấu chân và hiệu ứng đổi con](so-sanh/hieu-ung.png)
+
+![Các con vật tự chơi với đồ chơi khi để yên chuột](so-sanh/tu-choi.png)
 
 ## Khôi phục con trỏ
 

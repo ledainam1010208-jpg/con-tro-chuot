@@ -9,7 +9,7 @@ namespace MeoConTro
     /// <summary>Kịch bản chuột giả, dùng chung cho cửa sổ thử, bảng ảnh và tự kiểm tra.</summary>
     static class Demo
     {
-        public static readonly string[] Names = { "Chạy 8 hướng", "Dừng rồi ngồi", "Lăn tới (cuộn xuống)", "Lăn lùi (cuộn lên)", "Vỗ một lần", "Giữ nút, vỗ lặp", "Qua ô nhập chữ" };
+        public static readonly string[] Names = { "Chạy 8 hướng", "Dừng rồi ngồi", "Lăn tới (cuộn xuống)", "Lăn lùi (cuộn lên)", "Vỗ một lần", "Giữ nút, vỗ lặp", "Qua ô nhập chữ", "Để yên rồi tự chơi" };
 
         /// <summary>Đặt P (theo H, quanh gốc 0), nút, nấc cuộn cho thời điểm t của kịch bản.</summary>
         public static void Script(int which, double t, out double x, out double y, out bool down, out bool wheel, out bool hide)
