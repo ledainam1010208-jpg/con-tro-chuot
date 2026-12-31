@@ -16,14 +16,17 @@ CÀI ĐẶT
 Vì sao cần Terminal: ứng dụng tự làm, chưa đăng ký với Apple, nên nhấp đúp trực tiếp có thể bị macOS chặn.
 
 SỬ DỤNG
-- Biểu tượng con vật nằm trên thanh menu, góc phải trên màn hình (không có ở Dock).
-- Nhấp vào đó để chọn con vật, kích thước, tạm dừng hoặc thoát.
-- Những lần sau: mở ConTroChuot trong thư mục Applications.
-- Chế độ "Giống video" (chấm đen) là thử nghiệm. macOS không có cách chính thức để thay con trỏ, nên chấm có thể
-  trễ một chút và mũi tên có thể vẫn hiện khi chuột nằm trên Dock. Nếu thấy khó dùng, chọn lại "Chỉ hiện con vật".
+- Mở ứng dụng là hiện cửa sổ Con Trỏ Chuột. Chọn con nào thì con đó ra ngoài chạy theo chuột, các con còn lại ngồi nhà.
+- Ở dưới là kích thước và ba công tắc: để lại dấu chân, đổi con trỏ thành chấm đen, tự chạy khi mở máy.
+- Đóng cửa sổ thì con vật vẫn chạy. Mở lại: nhấp biểu tượng con vật trên thanh menu (góc phải trên màn hình), chọn
+  Mở bảng điều khiển. Hoặc mở ConTroChuot trong thư mục Applications. Ứng dụng không có biểu tượng ở Dock.
+- Tắt hẳn: chọn Thoát hẳn trong cửa sổ hoặc trong menu.
+- Chấm đen là thử nghiệm. macOS không có cách chính thức để thay con trỏ, nên chấm có thể trễ một chút và mũi tên
+  có thể vẫn hiện khi chuột nằm trên Dock. Nếu thấy khó dùng, tắt công tắc đó.
+- Khi bật Tự chạy khi mở máy, macOS có thể báo "Background Items Added". Đó là ứng dụng này.
 
 GỠ BỎ
-Chọn Thoát trong menu, rồi kéo ConTroChuot trong Applications vào Thùng rác.
+Tắt công tắc Tự chạy khi mở máy, chọn Thoát hẳn, rồi kéo ConTroChuot trong Applications vào Thùng rác.
 
 NẾU KHÔNG CHẠY
 Gửi lại tệp nhật ký này. Trong Finder nhấn Command + Shift + G rồi dán:

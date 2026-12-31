@@ -16,8 +16,8 @@ namespace MeoConTro
         const double Fast = 1 / 60.0, Slow = 1 / 20.0;
         /// <summary>Luôn vẽ gấp đôi điểm ảnh (Retina). Màn ngoài 1x được macOS thu nhỏ, nhờ vậy tọa độ không nhảy khi qua màn hình khác.</summary>
         const double scale = 2;
-        static readonly int[] Sizes = { 75, 100, 125, 150, 200 };
-        static readonly string Home = Environment.GetEnvironmentVariable("HOME") ?? "/tmp";
+        public static readonly int[] Sizes = { 75, 100, 125, 150, 175, 200 };
+        public static readonly string Home = Environment.GetEnvironmentVariable("HOME") ?? "/tmp";
         static readonly string SettingsFile = Path.Combine(Home, "Library/Application Support/ConTroChuot/cai-dat.txt"), LogFile = Path.Combine(Home, "Library/Logs/ConTroChuot.log");
 
         static readonly Brain brain = new Brain(Environment.TickCount);
@@ -25,15 +25,24 @@ namespace MeoConTro
         static readonly Trail trail = new Trail();
         static readonly Stopwatch clock = Stopwatch.StartNew();
 
-        static IntPtr window, catLayer, dotLayer, handler, timer, status, transaction, commonModes;   // chỉ tạo sau khi AppKit đã nạp
+        static IntPtr window, catLayer, dotLayer, timer, status, transaction, commonModes;   // chỉ tạo sau khi AppKit đã nạp
         static IntPtr[] printLayers; static int[] printLevel;
         static readonly List<IntPtr> skinItems = new List<IntPtr>(), sizeItems = new List<IntPtr>();
-        static IntPtr pauseItem, dotItem, onlyItem;
+        static IntPtr pauseItem, dotItem, printsItem;
 
         static uint display = uint.MaxValue; static CGRect screen; static double rate;
-        static int size = 100, frame; static bool dot, paused, text, catShown, redraw = true; static double dotSize;
+        static int frame; static bool text, showPanel, catShown, redraw = true; static double dotSize;
         static double last; static uint clicks, wheels; static CGPoint seen;
         static int scrollSign = -1;     // chiều cuộn gần nhất; nếu macOS không cho theo dõi thì coi như cuộn xuống
+
+        public static IntPtr Handler { get; private set; }
+        public static Skin Skin { get { return brain.Skin; } }
+        public static int Size { get; private set; } = 100;
+        public static bool Prints { get; private set; } = true;
+        public static bool Dot { get; private set; }
+        public static bool Paused { get; private set; }
+        /// <summary>Lời giải thích khi một lựa chọn không áp dụng được; null khi mọi thứ ổn.</summary>
+        public static string Problem { get; private set; }
 
         public static void Log(string what)
         {
@@ -42,26 +51,34 @@ namespace MeoConTro
             catch (UnauthorizedAccessException) { }
         }
 
-        public static void Run()
+        /// <summary>show: mở cửa sổ điều khiển ngay; false khi macOS tự chạy ứng dụng lúc đăng nhập.</summary>
+        public static void Run(bool show)
         {
+            showPanel = show;
             NativeLibrary.Load("/System/Library/Frameworks/AppKit.framework/AppKit");
             NativeLibrary.Load("/System/Library/Frameworks/QuartzCore.framework/QuartzCore");
             IntPtr pool = objc_autoreleasePoolPush();
             LoadSettings();
 
             IntPtr app = Send(Class("NSApplication"), Sel("sharedApplication"));
-            Send(app, Sel("setActivationPolicy:"), 1);                 // chỉ hiện trên thanh menu, không có ở Dock
+            Send(app, Sel("setActivationPolicy:"), 1);                 // chỉ có biểu tượng trên thanh menu, không có ở Dock
 
             IntPtr cls = objc_allocateClassPair(Class("NSObject"), "ConTroChuotHandler", 0);
             class_addMethod(cls, Sel("tick:"), (IntPtr)(delegate* unmanaged<IntPtr, IntPtr, IntPtr, void>)&OnTick, "v@:@");
             class_addMethod(cls, Sel("menu:"), (IntPtr)(delegate* unmanaged<IntPtr, IntPtr, IntPtr, void>)&OnMenu, "v@:@");
+            class_addMethod(cls, Sel("size:"), (IntPtr)(delegate* unmanaged<IntPtr, IntPtr, IntPtr, void>)&OnSize, "v@:@");
+            class_addMethod(cls, Sel("panel:"), (IntPtr)(delegate* unmanaged<IntPtr, IntPtr, IntPtr, void>)&OnPanel, "v@:@");
+            class_addMethod(cls, Sel("applicationDidFinishLaunching:"), (IntPtr)(delegate* unmanaged<IntPtr, IntPtr, IntPtr, void>)&OnLaunched, "v@:@");
+            class_addMethod(cls, Sel("applicationShouldHandleReopen:hasVisibleWindows:"), (IntPtr)(delegate* unmanaged<IntPtr, IntPtr, IntPtr, byte, byte>)&OnReopen, "B@:@B");
             objc_registerClassPair(cls);
-            handler = New("ConTroChuotHandler");
+            Handler = New("ConTroChuotHandler"); Send(app, Sel("setDelegate:"), Handler);
             transaction = Class("CATransaction"); commonModes = Str("kCFRunLoopCommonModes");
 
             BuildWindow();
             BuildMenu();
+            BuildShortcuts(app);
             KeepAwake();
+            if (Startup.Enabled) Startup.Set(true);                    // ứng dụng có thể đã được dời chỗ
             WatchScroll();
             clicks = CGEventSourceCounterForEventType(0, 1); wheels = CGEventSourceCounterForEventType(0, 22);
             SetRate(Fast);
@@ -95,7 +112,7 @@ namespace MeoConTro
             Send(window, Sel("orderFrontRegardless"));
         }
 
-        static IntPtr AddLayer(IntPtr root) { IntPtr l = New("CALayer"); SendBool(l, Sel("setHidden:"), 1); Send(root, Sel("addSublayer:"), l); return l; }
+        public static IntPtr AddLayer(IntPtr root) { IntPtr l = New("CALayer"); SendBool(l, Sel("setHidden:"), 1); Send(root, Sel("addSublayer:"), l); return l; }
 
         /// <summary>CoreGraphics tính Y từ trên xuống, Cocoa tính từ dưới lên theo màn hình chính.</summary>
         static CGRect Cocoa(CGRect r) { return new CGRect(r.X, CGDisplayBounds(CGMainDisplayID()).H - r.Y - r.H, r.W, r.H); }
@@ -107,8 +124,8 @@ namespace MeoConTro
             SendRect(layer, Sel("setFrame:"), new CGRect(left, screen.H - top - s, s, s));
         }
 
-        static void SetImage(IntPtr layer, int[] pixels, int side) { IntPtr img = Image(pixels, side); Send(layer, Sel("setContents:"), img); CGImageRelease(img); }
-        static void Hide(IntPtr layer, bool hide) { SendBool(layer, Sel("setHidden:"), (byte)(hide ? 1 : 0)); }
+        public static void SetImage(IntPtr layer, int[] pixels, int side) { IntPtr img = Image(pixels, side); Send(layer, Sel("setContents:"), img); CGImageRelease(img); }
+        public static void Hide(IntPtr layer, bool hide) { SendBool(layer, Sel("setHidden:"), (byte)(hide ? 1 : 0)); }
 
         static void FollowDisplay(CGPoint p)
         {
@@ -129,15 +146,32 @@ namespace MeoConTro
             if (rate == every) return;
             rate = every;
             if (timer != IntPtr.Zero) Send(timer, Sel("invalidate"));
-            timer = SendTimer(Class("NSTimer"), Sel("timerWithTimeInterval:target:selector:userInfo:repeats:"), every, handler, Sel("tick:"), IntPtr.Zero, 1);
-            Send(Send(Class("NSRunLoop"), Sel("mainRunLoop")), Sel("addTimer:forMode:"), timer, commonModes);   // chạy cả khi menu đang mở
+            timer = Every(every, "tick:");
+        }
+
+        public static IntPtr Every(double seconds, string action)
+        {
+            IntPtr t = SendTimer(Class("NSTimer"), Sel("timerWithTimeInterval:target:selector:userInfo:repeats:"), seconds, Handler, Sel(action), IntPtr.Zero, 1);
+            Send(Send(Class("NSRunLoop"), Sel("mainRunLoop")), Sel("addTimer:forMode:"), t, commonModes);       // chạy cả khi menu đang mở
+            return t;
+        }
+
+        /// <summary>begin hoặc commit một lượt đổi lớp hình, không để macOS tự thêm hiệu ứng chuyển.</summary>
+        public static void Transaction(string step)
+        {
+            Send(transaction, Sel(step));
+            if (step == "begin") SendBool(transaction, Sel("setDisableActions:"), 1);
         }
 
         [UnmanagedCallersOnly] static void OnTick(IntPtr self, IntPtr sel, IntPtr t) { Guard(Tick); }
         [UnmanagedCallersOnly] static void OnMenu(IntPtr self, IntPtr sel, IntPtr item) { IntPtr i = item; Guard(() => Choose((int)Send(i, Sel("tag")))); }
+        [UnmanagedCallersOnly] static void OnSize(IntPtr self, IntPtr sel, IntPtr slider) { IntPtr s = slider; Guard(() => { int v = (int)Math.Round(GetDouble(s, Sel("doubleValue"))); if (v != Size) Choose(SizeBase + v); }); }
+        [UnmanagedCallersOnly] static void OnPanel(IntPtr self, IntPtr sel, IntPtr t) { Guard(Panel.Tick); }
+        [UnmanagedCallersOnly] static void OnLaunched(IntPtr self, IntPtr sel, IntPtr note) { if (showPanel) Guard(Panel.Show); }
+        [UnmanagedCallersOnly] static byte OnReopen(IntPtr self, IntPtr sel, IntPtr app, byte visible) { Guard(Panel.Show); return 0; }
 
         static int failures;
-        static void Guard(Action a)
+        public static void Guard(Action a)
         {
             IntPtr pool = objc_autoreleasePoolPush();
             try { a(); }
@@ -152,7 +186,7 @@ namespace MeoConTro
 
         static void Tick()
         {
-            if (paused) return;
+            if (Paused) return;
             frame++;
             double now = clock.Elapsed.TotalSeconds, dt = rate == Slow ? Math.Min(now - last, 0.05) : now - last;
             last = now;
@@ -164,10 +198,10 @@ namespace MeoConTro
             seen = p;
             if (touched || frame % 6 == 0) text = CursorIsText();
 
-            const double px = scale; double h = Config.HeightDip * size / 100.0 * px;
+            const double px = scale; double h = Config.HeightDip * Size / 100.0 * px;
             var m = new Input
             {
-                X = p.X * px, Y = p.Y * px, H = h, Dip = px * size / 100.0, DragPx = 4 * px,
+                X = p.X * px, Y = p.Y * px, H = h, Dip = px * Size / 100.0, DragPx = 4 * px,
                 L = screen.X * px, T = screen.Y * px, R = (screen.X + screen.W) * px, B = (screen.Y + screen.H) * px,
                 Down = down, Clicks = (int)Math.Min(2, c - clicks), Wheel = w != wheels ? scrollSign : 0, Hide = text
             };
@@ -176,8 +210,7 @@ namespace MeoConTro
             bool was = brain.Active;
             brain.Step(dt, ref m);
 
-            Send(transaction, Sel("begin"));
-            SendBool(transaction, Sel("setDisableActions:"), 1);        // không để macOS tự thêm hiệu ứng chuyển
+            Transaction("begin");
             bool draw = brain.Alpha > 0 && (brain.Active || was || !catShown || redraw);
             if (draw)
             {
@@ -188,13 +221,13 @@ namespace MeoConTro
                 SendFloat(catLayer, Sel("setOpacity:"), (float)brain.Alpha);
             }
             if (catShown != brain.Alpha > 0) { catShown = !catShown; Hide(catLayer, !catShown); }
-            trail.Step(dt, brain, ren, h, draw);
+            trail.Step(dt, brain, ren, h, draw && Prints);
             ShowPrints();
             ShowDot(m.X, m.Y, h);
-            Send(transaction, Sel("commit"));
+            Transaction("commit");
 
             // Chế độ chấm luôn chạy nhanh để chấm bám sát tay; còn lại nghỉ thì giảm nhịp cho đỡ tốn pin.
-            SetRate(dot || touched || brain.Active || trail.Any ? Fast : Slow);
+            SetRate(Dot || touched || brain.Active || trail.Any ? Fast : Slow);
         }
 
         static void ShowPrints()
@@ -212,11 +245,12 @@ namespace MeoConTro
 
         static void ShowDot(double x, double y, double h)
         {
-            bool want = dot && !text && !paused;
+            bool want = Dot && !text && !Paused;
             if (want && !HiddenCursor.Hide())
             {
                 Log("macOS không cho ẩn con trỏ, giữ con trỏ gốc");
-                dot = want = false; MarkMenu(); SaveSettings();
+                Dot = want = false; Problem = "macOS không cho đổi con trỏ. Con trỏ cũ được giữ nguyên.";
+                Changed(); SaveSettings();
             }
             if (!want) HiddenCursor.Show();
             Hide(dotLayer, !want);
@@ -279,8 +313,11 @@ namespace MeoConTro
             if (monitor == IntPtr.Zero) Log("không theo dõi được chiều cuộn, sẽ luôn lăn tới"); else Send(monitor, Sel("retain"));
         }
 
-        [UnmanagedCallersOnly]
-        static void OnScroll(IntPtr block, IntPtr e)
+        [UnmanagedCallersOnly] static void OnScroll(IntPtr block, IntPtr e) { ReadScroll(e); }
+        /// <summary>macOS không báo cho bộ theo dõi khi cuộn ngay trên cửa sổ của mình, nên cửa sổ điều khiển tự báo.</summary>
+        [UnmanagedCallersOnly] public static void OnOwnScroll(IntPtr self, IntPtr sel, IntPtr e) { ReadScroll(e); }
+
+        static void ReadScroll(IntPtr e)
         {
             double dy = GetDouble(e, Sel("scrollingDeltaY"));
             if (Math.Abs(dy) > 0.1) scrollSign = dy > 0 ? 1 : -1;
@@ -295,31 +332,42 @@ namespace MeoConTro
 
         // ---------- Menu ----------
 
-        const int Pause = 1, DotMode = 2, OnlyMode = 3, Quit = 4, SkinBase = 100, SizeBase = 1000;
+        public const int Pause = 1, DotMode = 2, PrintsMode = 3, Quit = 4, StartupMode = 5, SkinBase = 100;
+        const int Open = 6, SizeBase = 1000;
 
         static void BuildMenu()
         {
             status = SendDouble(Send(Class("NSStatusBar"), Sel("systemStatusBar")), Sel("statusItemWithLength:"), -1);
             Send(status, Sel("retain"));
             IntPtr menu = New("NSMenu");
-            pauseItem = Item(menu, "Tạm dừng", Pause);
+            Item(menu, "Mở bảng điều khiển", Open);
             Separator(menu);
             IntPtr skins = Sub(menu, "Con vật"), sizes = Sub(menu, "Kích thước");
             for (int i = 0; i < Skin.All.Length; i++) skinItems.Add(Item(skins, Skin.All[i].Name, SkinBase + i));
             foreach (int s in Sizes) sizeItems.Add(Item(sizes, s + "%", SizeBase + s));
+            printsItem = Item(menu, "Để lại dấu chân", PrintsMode);
+            dotItem = Item(menu, "Đổi con trỏ thành chấm đen", DotMode);
             Separator(menu);
-            onlyItem = Item(menu, "Chỉ hiện con vật", OnlyMode);
-            dotItem = Item(menu, "Giống video (chấm đen, thử nghiệm)", DotMode);
-            Separator(menu);
-            Item(menu, "Thoát", Quit);
+            pauseItem = Item(menu, "Tạm dừng", Pause);
+            Item(menu, "Thoát hẳn", Quit);
             Send(status, Sel("setMenu:"), menu);
             MarkMenu();
+        }
+
+        /// <summary>Phím tắt quen thuộc khi cửa sổ điều khiển đang mở: Command W, M, Q.</summary>
+        static void BuildShortcuts(IntPtr app)
+        {
+            IntPtr bar = New("NSMenu"), menu = Sub(bar, "Con Trỏ Chuột"), close = Item(menu, "Đóng cửa sổ", 0), small = Item(menu, "Thu nhỏ", 0);
+            Send(close, Sel("setTarget:"), IntPtr.Zero); Send(close, Sel("setAction:"), Sel("performClose:")); Send(close, Sel("setKeyEquivalent:"), Str("w"));
+            Send(small, Sel("setTarget:"), IntPtr.Zero); Send(small, Sel("setAction:"), Sel("performMiniaturize:")); Send(small, Sel("setKeyEquivalent:"), Str("m"));
+            Send(Item(menu, "Thoát hẳn", Quit), Sel("setKeyEquivalent:"), Str("q"));
+            Send(app, Sel("setMainMenu:"), bar);
         }
 
         static IntPtr Item(IntPtr menu, string title, int tag)
         {
             IntPtr i = Send(Send(Class("NSMenuItem"), Sel("alloc")), Sel("initWithTitle:action:keyEquivalent:"), Str(title), Sel("menu:"), Str(""));
-            Send(i, Sel("setTarget:"), handler); Send(i, Sel("setTag:"), tag);
+            Send(i, Sel("setTarget:"), Handler); Send(i, Sel("setTag:"), tag);
             Send(menu, Sel("addItem:"), i);
             return i;
         }
@@ -336,27 +384,33 @@ namespace MeoConTro
         static void MarkMenu()
         {
             for (int i = 0; i < skinItems.Count; i++) Send(skinItems[i], Sel("setState:"), Skin.All[i] == brain.Skin ? 1 : 0);
-            for (int i = 0; i < sizeItems.Count; i++) Send(sizeItems[i], Sel("setState:"), Sizes[i] == size ? 1 : 0);
-            Send(dotItem, Sel("setState:"), dot ? 1 : 0); Send(onlyItem, Sel("setState:"), dot ? 0 : 1);
-            Send(pauseItem, Sel("setTitle:"), Str(paused ? "Tiếp tục" : "Tạm dừng"));
+            for (int i = 0; i < sizeItems.Count; i++) Send(sizeItems[i], Sel("setState:"), Sizes[i] == Size ? 1 : 0);
+            Send(dotItem, Sel("setState:"), Dot ? 1 : 0); Send(printsItem, Sel("setState:"), Prints ? 1 : 0);
+            Send(pauseItem, Sel("setTitle:"), Str(Paused ? "Tiếp tục" : "Tạm dừng"));
             string face = brain.Skin.Kind == Kind.Dog ? "🐶" : brain.Skin.Kind == Kind.Rabbit ? "🐰" : "🐱";
             Send(Send(status, Sel("button")), Sel("setTitle:"), Str(face));
         }
 
-        static void Choose(int tag)
+        static void Changed() { MarkMenu(); Panel.Sync(); }
+
+        /// <summary>Mọi lựa chọn từ menu và cửa sổ điều khiển đều qua đây, có tác dụng ngay.</summary>
+        public static void Choose(int tag)
         {
+            if (tag == Open) { Panel.Show(); return; }
+            Problem = null;
             if (tag == Quit) { HiddenCursor.Show(); Environment.Exit(0); }
             else if (tag == Pause)
             {
-                paused = !paused;
-                if (paused) { HiddenCursor.Show(); trail.Clear(); Send(window, Sel("orderOut:"), IntPtr.Zero); }
+                Paused = !Paused;
+                if (Paused) { HiddenCursor.Show(); trail.Clear(); Send(window, Sel("orderOut:"), IntPtr.Zero); }
                 else { last = clock.Elapsed.TotalSeconds; redraw = true; Send(window, Sel("orderFrontRegardless")); }
             }
-            else if (tag == DotMode) dot = true;
-            else if (tag == OnlyMode) dot = false;
-            else if (tag >= SizeBase) { size = tag - SizeBase; redraw = true; }
+            else if (tag == DotMode) Dot = !Dot;
+            else if (tag == PrintsMode) Prints = !Prints;
+            else if (tag == StartupMode) Problem = Startup.Set(!Startup.Enabled);
+            else if (tag >= SizeBase) { Size = tag - SizeBase; redraw = true; }
             else if (tag >= SkinBase) { brain.Skin = Skin.All[tag - SkinBase]; redraw = true; }
-            MarkMenu();
+            Changed();
             if (tag != Pause) SaveSettings();
         }
 
@@ -370,9 +424,10 @@ namespace MeoConTro
                 {
                     string[] kv = line.Split('='); int v;
                     if (kv.Length != 2) continue;
-                    if (kv[0] == "che-do") dot = kv[1] == "cham";
+                    if (kv[0] == "che-do") Dot = kv[1] == "cham";
+                    if (kv[0] == "dau-chan") Prints = kv[1] != "tat";
                     if (kv[0] == "con-vat") brain.Skin = Skin.Find(kv[1]) ?? brain.Skin;
-                    if (kv[0] == "kich-thuoc" && int.TryParse(kv[1], out v) && Array.IndexOf(Sizes, v) >= 0) size = v;
+                    if (kv[0] == "kich-thuoc" && int.TryParse(kv[1], out v) && Array.IndexOf(Sizes, v) >= 0) Size = v;
                 }
             }
             catch (IOException) { }                                    // lần đầu chưa có tệp
@@ -381,7 +436,7 @@ namespace MeoConTro
 
         static void SaveSettings()
         {
-            try { Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)); File.WriteAllText(SettingsFile, "che-do=" + (dot ? "cham" : "meo") + "\nkich-thuoc=" + size + "\ncon-vat=" + brain.Skin.Id + "\n"); }
+            try { Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)); File.WriteAllText(SettingsFile, "che-do=" + (Dot ? "cham" : "meo") + "\nkich-thuoc=" + Size + "\ncon-vat=" + brain.Skin.Id + "\ndau-chan=" + (Prints ? "bat" : "tat") + "\n"); }
             catch (IOException e) { Log(e.Message); }
             catch (UnauthorizedAccessException e) { Log(e.Message); }
         }

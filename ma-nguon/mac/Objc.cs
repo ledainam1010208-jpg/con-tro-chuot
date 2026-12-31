@@ -33,6 +33,13 @@ namespace MeoConTro
         [DllImport(Lib, EntryPoint = Msg)] public static extern IntPtr SendWindow(IntPtr o, IntPtr sel, CGRect rect, nuint style, nuint backing, byte defer);
         [DllImport(Lib, EntryPoint = Msg)] public static extern IntPtr SendTimer(IntPtr o, IntPtr sel, double every, IntPtr target, IntPtr action, IntPtr info, byte repeats);
         [DllImport(Lib, EntryPoint = Msg)] public static extern IntPtr SendMask(IntPtr o, IntPtr sel, ulong mask, IntPtr a);
+        [DllImport(Lib, EntryPoint = Msg)] public static extern IntPtr InitFrame(IntPtr o, IntPtr sel, CGRect a);
+        [DllImport(Lib, EntryPoint = Msg)] public static extern IntPtr SendColor(IntPtr o, IntPtr sel, double r, double g, double b, double a);
+        [DllImport(Lib, EntryPoint = Msg)] public static extern IntPtr SendFont(IntPtr o, IntPtr sel, IntPtr name, double size);
+        [DllImport(Lib, EntryPoint = Msg)] public static extern IntPtr SendRound(IntPtr o, IntPtr sel, CGRect a, double x, double y);
+        [DllImport(Lib, EntryPoint = Msg)] public static extern void SendText(IntPtr o, IntPtr sel, CGRect a, IntPtr style);
+        [DllImport(Lib, EntryPoint = Msg)] public static extern CGPoint GetPoint(IntPtr o, IntPtr sel, IntPtr a);
+        [DllImport(Lib, EntryPoint = Msg)] public static extern IntPtr SendNumber(IntPtr o, IntPtr sel, CGPoint a, IntPtr b);
         [DllImport(Lib, EntryPoint = Msg)] public static extern double GetDouble(IntPtr o, IntPtr sel);
         [DllImport(Lib, EntryPoint = Msg)] public static extern CGPoint GetPoint(IntPtr o, IntPtr sel);     // cũng dùng cho NSSize: hai số thực
 

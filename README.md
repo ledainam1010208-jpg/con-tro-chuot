@@ -45,19 +45,23 @@ Chỉ muốn dùng thử, không cài: tải và mở [ConTroChuot.exe](https://
 
        bash ~/Downloads/ConTroChuot-MacBook/cai-dat.sh
 
-3. Những lần sau, mở **ConTroChuot** trong thư mục Applications. Biểu tượng con vật nằm trên thanh menu, góc phải trên màn hình.
+3. Cửa sổ Con Trỏ Chuột tự hiện khi cài xong. Những lần sau, mở **ConTroChuot** trong thư mục Applications.
+
+**Đã đóng cửa sổ?** Nhấp biểu tượng con vật trên thanh menu, góc phải trên màn hình, chọn **Mở bảng điều khiển**. Muốn tắt hẳn, chọn **Thoát hẳn**.
 
 Chi tiết hơn trong [HUONG-DAN.txt](MacBook/HUONG-DAN.txt).
 
-## Dùng trên Windows
+![Cửa sổ Con Trỏ Chuột trên MacBook](so-sanh/giao-dien-mac.png)
 
-Trong cửa sổ Con Trỏ Chuột, chọn con vật nào thì con đó ra ngoài chạy theo chuột, các con còn lại ngồi nhà. Ở dưới là kích thước và ba công tắc:
+## Cách dùng
+
+Hai bản có cùng một cửa sổ. Trong cửa sổ Con Trỏ Chuột, chọn con vật nào thì con đó ra ngoài chạy theo chuột, các con còn lại ngồi nhà. Ở dưới là kích thước và ba công tắc:
 
 - **Để lại dấu chân khi chạy**
-- **Đổi con trỏ thành chấm đen**: mũi tên và bàn tay thành một chấm như trong video, điểm bấm ở giữa chấm. Tắt đi là con trỏ cũ trở lại.
-- **Tự chạy khi mở máy**: khởi động cùng Windows, không bật cửa sổ.
+- **Đổi con trỏ thành chấm đen**: mũi tên và bàn tay thành một chấm như trong video, điểm bấm ở giữa chấm. Tắt đi là con trỏ cũ trở lại. Trên Mac, chức năng này còn thử nghiệm.
+- **Tự chạy khi mở máy**: khởi động cùng máy, không bật cửa sổ.
 
-Đóng cửa sổ thì con vật vẫn chạy. Mở lại bằng cách nhấp biểu tượng mèo cạnh đồng hồ (có thể nằm trong mũi tên ^). Muốn tắt, chọn Thoát hẳn.
+Đóng cửa sổ thì con vật vẫn chạy. Mở lại từ biểu tượng cạnh đồng hồ trên Windows (có thể nằm trong mũi tên ^), hoặc trên thanh menu của Mac. Muốn tắt, chọn Thoát hẳn.
 
 | Bạn làm | Con vật làm |
 |---|---|
@@ -79,7 +83,7 @@ Riêng chó vẫy đuôi khi đi và khi ngồi; thỏ di chuyển bằng cách 
 
 ![Các con vật tự chơi với đồ chơi khi để yên chuột](so-sanh/tu-choi.png)
 
-## Khôi phục con trỏ
+## Khôi phục con trỏ (Windows)
 
 Con trỏ gốc tự trở lại khi tạm dừng, thoát, hoặc ứng dụng bị tắt đột ngột (có một tiến trình `ConTroChuot.exe` thứ hai chỉ để canh việc này). Nếu cả hai tiến trình cùng bị tắt và chấm đen còn lại, chạy:
 
@@ -89,7 +93,9 @@ Con trỏ gốc tự trở lại khi tạm dừng, thoát, hoặc ứng dụng b
 
 ## Gỡ bỏ
 
-Vào Settings, Apps, Installed apps, tìm Con Trỏ Chuột rồi chọn Uninstall. Nếu chỉ chạy thẳng không cài: tắt Tự chạy khi mở máy, chọn Thoát hẳn, rồi xóa tệp và `%APPDATA%\MeoConTro`.
+Windows: vào Settings, Apps, Installed apps, tìm Con Trỏ Chuột rồi chọn Uninstall. Nếu chỉ chạy thẳng không cài: tắt Tự chạy khi mở máy, chọn Thoát hẳn, rồi xóa tệp và `%APPDATA%\MeoConTro`.
+
+Mac: tắt Tự chạy khi mở máy, chọn Thoát hẳn, rồi kéo ConTroChuot trong Applications vào Thùng rác.
 
 ## Build
 
@@ -112,7 +118,7 @@ MacBook: cần .NET 10 SDK và Python có Pillow, build được ngay trên Wind
                                          xuất bảng 25 tư thế, thêm "toi" để có nền tối
     ConTroChuot.exe --selftest kq.txt      tự kiểm tra (khoảng 2 phút), ghi kết quả ra tệp
 
-Thông số cảm giác (kích thước, tốc độ, nhịp vỗ, vòng lăn, chiều lăn, thời gian dấu chân, thời gian đổi con) nằm trong `ma-nguon\src\Config.cs`. Màu lông và hoa văn nằm trong `Skins.cs`, dáng từng loài trong `Rig.cs`. Hai bản dùng chung các tệp này. Giao diện nằm trong `ControlWindow.xaml` và `Theme.xaml`. Phông chữ Be Vietnam Pro dùng theo giấy phép OFL, xem `ma-nguon\fonts\OFL.txt`.
+Thông số cảm giác (kích thước, tốc độ, nhịp vỗ, vòng lăn, chiều lăn, thời gian dấu chân, thời gian đổi con) nằm trong `ma-nguon\src\Config.cs`. Màu lông và hoa văn nằm trong `Skins.cs`, dáng từng loài trong `Rig.cs`. Hai bản dùng chung các tệp này. Giao diện bản Windows nằm trong `ControlWindow.xaml` và `Theme.xaml`, bản Mac trong `mac\Panel.cs`. Phông chữ Be Vietnam Pro dùng theo giấy phép OFL, xem `ma-nguon\fonts\OFL.txt`.
 
 ## Giới hạn (Windows)
 

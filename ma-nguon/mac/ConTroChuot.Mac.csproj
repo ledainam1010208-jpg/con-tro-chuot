@@ -20,6 +20,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
-    <Compile Include="..\src\Config.cs;..\src\Skins.cs;..\src\Brain.cs;..\src\Rig.cs;..\src\Renderer.cs;..\src\Trail.cs" />
+    <Compile Include="..\src\Config.cs;..\src\Skins.cs;..\src\Brain.cs;..\src\Rig.cs;..\src\Renderer.cs;..\src\Trail.cs;..\src\Sitter.cs" />
   </ItemGroup>
 </Project>

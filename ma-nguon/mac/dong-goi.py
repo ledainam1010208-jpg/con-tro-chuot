@@ -7,7 +7,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 plist = plistlib.dumps({
     "CFBundleName": "Con Trỏ Chuột", "CFBundleDisplayName": "Con Trỏ Chuột", "CFBundleIdentifier": "vn.nam.controchuot",
     "CFBundleExecutable": "ConTroChuot", "CFBundleIconFile": "AppIcon", "CFBundlePackageType": "APPL", "CFBundleInfoDictionaryVersion": "6.0",
-    "CFBundleShortVersionString": "1.0", "CFBundleVersion": "1", "LSMinimumSystemVersion": "12.0",
+    "CFBundleShortVersionString": "2.2", "CFBundleVersion": "2.2", "ATSApplicationFontsPath": "fonts", "LSMinimumSystemVersion": "12.0",
     "LSUIElement": True, "NSHighResolutionCapable": True, "NSPrincipalClass": "NSApplication"})
 icns = io.BytesIO(); Image.open(icon).convert("RGBA").resize((1024, 1024), 3).save(icns, "ICNS")
 
@@ -25,4 +25,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         add(base + "PkgInfo", b"APPL????", 0o644)
         add(base + "MacOS/ConTroChuot", open(os.path.join(pub, rid, "ConTroChuot"), "rb").read(), 0o755)
         add(base + "Resources/AppIcon.icns", icns.getvalue(), 0o644)
+        add(base + "Resources/nen-nha.png", open(os.path.join(here, "nen-nha.png"), "rb").read(), 0o644)
+        for f in ("BeVietnamPro-Regular.ttf", "BeVietnamPro-SemiBold.ttf", "OFL.txt"):
+            add(base + "Resources/fonts/" + f, open(os.path.join(here, "..", "fonts", f), "rb").read(), 0o644)
 print(out, round(os.path.getsize(out) / 1e6, 1), "MB")

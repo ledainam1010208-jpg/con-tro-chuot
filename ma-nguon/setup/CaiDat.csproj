@@ -28,7 +28,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
-    <Compile Include="..\src\Installer.cs;..\src\Settings.cs;..\src\AssemblyInfo.cs;..\src\Config.cs;..\src\Skins.cs;..\src\Rig.cs;..\src\Renderer.cs;..\src\Brain.cs;..\src\Trail.cs;..\src\Resident.cs;..\src\Native.cs"><Link>src\%(Filename).cs</Link></Compile>
+    <Compile Include="..\src\Installer.cs;..\src\Settings.cs;..\src\AssemblyInfo.cs;..\src\Config.cs;..\src\Skins.cs;..\src\Rig.cs;..\src\Renderer.cs;..\src\Brain.cs;..\src\Trail.cs;..\src\Sitter.cs;..\src\Resident.cs;..\src\Native.cs"><Link>src\%(Filename).cs</Link></Compile>
     <Page Include="SetupWindow.xaml" />
     <Page Include="..\src\Theme.xaml"><Link>src\Theme.xaml</Link></Page>
     <Resource Include="..\fonts\*.ttf"><Link>fonts\%(Filename)%(Extension)</Link></Resource>
