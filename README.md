@@ -38,7 +38,7 @@ Chỉ muốn dùng thử, không cài: tải và mở [ConTroChuot.exe](https://
 
 ### MacBook
 
-Đã chạy thử trên máy Mac chip Intel, macOS 15. Trên chip Apple (M1 trở lên) và chế độ chấm đen thì chưa xác nhận.
+Đã chạy thử trên máy Mac của GitHub: chip M1 với macOS 15 và 26, chip Intel với macOS 15. Chưa thử cuộn bằng trackpad thật và nhiều màn hình.
 
 1. [Tải gói cài](https://github.com/ledainam1010208-jpg/con-tro-chuot/raw/main/MacBook/ConTroChuot-MacBook.zip) vào mục Downloads rồi nhấp đúp để giải nén.
 2. Mở Terminal, dán dòng sau rồi nhấn Return:
