@@ -110,6 +110,7 @@ namespace MeoConTro
                     for (int y = y0; y <= y1; y++)
                     {
                         float dy = y - cy, w2 = r2 - dy * dy;
+                        if (w2 < 0) continue;                  // mép cầu, sai số làm tròn: căn số âm trên .NET mới ra 0 và chấm nhầm một điểm ở mép hình
                         float w = (float)Math.Sqrt(w2);
                         int x0 = Math.Max(0, (int)Math.Ceiling(cx - w)), x1 = Math.Min(big - 1, (int)Math.Floor(cx + w));
                         int o = y * big + x0;

@@ -106,11 +106,19 @@ Windows: cần Visual Studio 2022 và bộ tham chiếu .NET Framework 4.8. Tron
     & $msbuild ConTroChuot.csproj /p:Configuration=Release /p:Platform=x64
     & $msbuild setup\CaiDat.csproj /p:Configuration=Release /p:Platform=x64
 
-MacBook: cần .NET 10 SDK và Python có Pillow, build được ngay trên Windows, tại thư mục `ma-nguon\mac`:
+MacBook: viết bằng Rust, chỉ dùng hàm có sẵn của macOS. Build được ngay trên Windows, không cần Xcode; cần [Rust](https://rustup.rs) và Python có Pillow. Tại thư mục `ma-nguon\mac`:
 
-    dotnet publish -c Release -r osx-arm64 -o pub\osx-arm64
-    dotnet publish -c Release -r osx-x64 -o pub\osx-x64
-    python dong-goi.py pub ConTroChuot-MacBook.zip icon.png
+    rustup target add aarch64-apple-darwin x86_64-apple-darwin
+    cargo build --release --target aarch64-apple-darwin --target x86_64-apple-darwin
+    python dong-goi.py target ConTroChuot-MacBook.zip
+
+Nếu thêm hàm hệ thống mới mà cargo báo `undefined symbol`, ghi tên hàm đó vào tệp `.tbd` tương ứng trong `mac\sdk`.
+
+Phần lõi của bản Mac là bản dịch từng dòng của mã C#. Khi sửa dáng, hành vi hay màu lông bên C#, sửa cả bên Rust rồi đối chiếu từng điểm ảnh (trên Windows, cần thêm .NET 10 SDK), tại thư mục `ma-nguon`:
+
+    dotnet run -c Release --project so-khop -- mac\src\chuan.txt
+    cd mac
+    cargo test
 
 ## Lệnh phụ (Windows)
 
@@ -119,7 +127,7 @@ MacBook: cần .NET 10 SDK và Python có Pillow, build được ngay trên Wind
                                          xuất bảng 25 tư thế, thêm "toi" để có nền tối
     ConTroChuot.exe --selftest kq.txt      tự kiểm tra (khoảng 2 phút), ghi kết quả ra tệp
 
-Thông số cảm giác (kích thước, tốc độ, nhịp vỗ, vòng lăn, chiều lăn, thời gian dấu chân, thời gian đổi con) nằm trong `ma-nguon\src\Config.cs`. Màu lông và hoa văn nằm trong `Skins.cs`, dáng từng loài trong `Rig.cs`, tiếng kêu trong thư mục `tieng`. Hai bản dùng chung các tệp này. Giao diện bản Windows nằm trong `ControlWindow.xaml` và `Theme.xaml`, bản Mac trong `mac\Panel.cs`. Phông chữ Be Vietnam Pro dùng theo giấy phép OFL, xem `ma-nguon\fonts\OFL.txt`. Tiếng kêu là bản ghi CC0 từ freesound.org, nguồn từng tiếng trong `ma-nguon\tieng\NGUON.txt`.
+Thông số cảm giác (kích thước, tốc độ, nhịp vỗ, vòng lăn, chiều lăn, thời gian dấu chân, thời gian đổi con) nằm trong `ma-nguon\src\Config.cs`, màu lông và hoa văn trong `Skins.cs`, dáng từng loài trong `Rig.cs`; bản Mac có các tệp cùng tên trong `mac\src`. Giao diện bản Windows nằm trong `ControlWindow.xaml` và `Theme.xaml`, bản Mac trong `mac\src\mac\panel.rs`. Hai bản dùng chung phông chữ và tiếng kêu. Phông chữ Be Vietnam Pro dùng theo giấy phép OFL, xem `ma-nguon\fonts\OFL.txt`. Tiếng kêu là bản ghi CC0 từ freesound.org, nguồn từng tiếng trong `ma-nguon\tieng\NGUON.txt`.
 
 ## Giới hạn (Windows)
 

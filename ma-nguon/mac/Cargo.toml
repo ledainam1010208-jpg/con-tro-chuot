@@ -1,0 +1,19 @@
+[package]
+name = "con-tro-chuot"
+version = "3.0.0"
+edition = "2021"
+description = "Con vật 3D chạy theo con trỏ chuột, bản macOS"
+publish = false
+
+# Không dùng thư viện ngoài: gọi thẳng Objective-C và CoreGraphics có sẵn trong macOS.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Vẽ nhiều nên bản kiểm tra cũng cần chạy nhanh.
+[profile.test]
+opt-level = 3
