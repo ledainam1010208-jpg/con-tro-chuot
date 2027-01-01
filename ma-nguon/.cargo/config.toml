@@ -1,0 +1,13 @@
+# macOS: ghép nối bằng rust-lld có sẵn trong Rust, nên build được cả trên Windows, không cần Xcode.
+# Thư mục mac/sdk chỉ liệt kê tên những hàm hệ thống được dùng; mã thật nằm trong macOS.
+[env]
+MACOSX_DEPLOYMENT_TARGET = "12.0"
+SDKROOT = { value = "mac/sdk", relative = true }
+
+[target.'cfg(target_os = "macos")']
+linker = "rust-lld"
+rustflags = ["-Clinker-flavor=ld64.lld"]
+
+# Windows: gói luôn thư viện C vào tệp chạy, để máy nào cũng mở được, không đòi cài thêm Visual C++.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-Ctarget-feature=+crt-static"]

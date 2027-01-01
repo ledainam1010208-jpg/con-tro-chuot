@@ -1,0 +1,27 @@
+[package]
+name = "con-tro-chuot"
+version = "3.0.0"
+edition = "2021"
+description = "Con vật 3D chạy theo con trỏ chuột, cho Windows và macOS"
+publish = false
+build = "build.rs"
+
+# macOS: gọi thẳng hàm hệ thống, không dùng thư viện ngoài.
+# Windows: windows-sys là bảng khai báo hàm Windows do Microsoft phát hành, không kèm mã chạy.
+[target.'cfg(windows)'.dependencies.windows-sys]
+version = "0.101"
+features = [
+    "Win32_Foundation", "Win32_Devices_HumanInterfaceDevice", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Graphics_GdiPlus", "Win32_Media_Audio", "Win32_Security",
+    "Win32_System_Com", "Win32_System_Diagnostics_ToolHelp", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading",
+    "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Input", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Vẽ nhiều nên bản kiểm tra cũng cần chạy nhanh.
+[profile.test]
+opt-level = 3

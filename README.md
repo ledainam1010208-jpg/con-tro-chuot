@@ -100,34 +100,37 @@ Mac: tắt Tự chạy khi mở máy, chọn Thoát hẳn, rồi kéo ConTroChuo
 
 ## Build
 
-Windows: cần Visual Studio 2022 và bộ tham chiếu .NET Framework 4.8. Trong PowerShell, tại thư mục `ma-nguon`:
+Cả hai bản viết bằng Rust, dùng chung phần lõi và chỉ gọi hàm có sẵn của hệ điều hành. Bản Windows không cần cài thêm .NET hay Visual C++.
 
-    $msbuild = "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe"
-    & $msbuild ConTroChuot.csproj /p:Configuration=Release /p:Platform=x64
-    & $msbuild setup\CaiDat.csproj /p:Configuration=Release /p:Platform=x64
+Cần [Rust](https://rustup.rs), Python (bản Mac cần thêm Pillow), và Visual Studio Build Tools kèm Windows SDK. Tại thư mục `ma-nguon`:
 
-MacBook: viết bằng Rust, chỉ dùng hàm có sẵn của macOS. Build được ngay trên Windows, không cần Xcode; cần [Rust](https://rustup.rs) và Python có Pillow. Tại thư mục `ma-nguon\mac`:
+    cargo build --release --target x86_64-pc-windows-msvc
+    python win\dong-goi.py target\x86_64-pc-windows-msvc\release\con-tro-chuot.exe ..\Windows
+
+Bản MacBook build được ngay trên Windows, không cần Xcode:
 
     rustup target add aarch64-apple-darwin x86_64-apple-darwin
     cargo build --release --target aarch64-apple-darwin --target x86_64-apple-darwin
-    python dong-goi.py target ConTroChuot-MacBook.zip
+    python mac\dong-goi.py target ..\MacBook\ConTroChuot-MacBook.zip
 
-Nếu thêm hàm hệ thống mới mà cargo báo `undefined symbol`, ghi tên hàm đó vào tệp `.tbd` tương ứng trong `mac\sdk`.
+Nếu thêm hàm hệ thống mới của Mac mà cargo báo `undefined symbol`, ghi tên hàm đó vào tệp `.tbd` tương ứng trong `mac\sdk`.
 
-Phần lõi của bản Mac là bản dịch từng dòng của mã C#. Khi sửa dáng, hành vi hay màu lông bên C#, sửa cả bên Rust rồi đối chiếu từng điểm ảnh (trên Windows, cần thêm .NET 10 SDK), tại thư mục `ma-nguon`:
+Kiểm tra, mất khoảng 1 phút:
 
-    dotnet run -c Release --project so-khop -- mac\src\chuan.txt
-    cd mac
-    cargo test
+    cargo test --release --target x86_64-pc-windows-msvc
 
-## Lệnh phụ (Windows)
+Một trong các kiểm tra so từng điểm ảnh với tệp chuẩn `src\chuan.txt`. Khi cố ý đổi dáng, hành vi hay màu lông, đặt `$env:GHI_CHUAN = 1` rồi chạy lại để ghi tệp chuẩn mới.
 
-    ConTroChuot.exe --preview              cửa sổ thử, không đổi con trỏ hệ thống
-    ConTroChuot.exe --sheet anh.png [toi] [den|cam|tam-the|cho|tho]
-                                         xuất bảng 25 tư thế, thêm "toi" để có nền tối
-    ConTroChuot.exe --selftest kq.txt      tự kiểm tra (khoảng 2 phút), ghi kết quả ra tệp
+| Muốn sửa | Tệp trong `ma-nguon\src` |
+|---|---|
+| Kích thước, tốc độ, nhịp vỗ, vòng lăn, thời gian dấu chân và đổi con | `config.rs` |
+| Màu lông, hoa văn | `skins.rs` |
+| Dáng từng loài | `rig.rs` |
+| Cách cư xử: đi, ngồi, vỗ, lăn, tự chơi | `brain.rs` |
+| Cửa sổ điều khiển | `win\panel.rs`, `mac\panel.rs` |
+| Cửa sổ cài đặt (Windows) | `win\setup.rs` |
 
-Thông số cảm giác (kích thước, tốc độ, nhịp vỗ, vòng lăn, chiều lăn, thời gian dấu chân, thời gian đổi con) nằm trong `ma-nguon\src\Config.cs`, màu lông và hoa văn trong `Skins.cs`, dáng từng loài trong `Rig.cs`; bản Mac có các tệp cùng tên trong `mac\src`. Giao diện bản Windows nằm trong `ControlWindow.xaml` và `Theme.xaml`, bản Mac trong `mac\src\mac\panel.rs`. Hai bản dùng chung phông chữ và tiếng kêu. Phông chữ Be Vietnam Pro dùng theo giấy phép OFL, xem `ma-nguon\fonts\OFL.txt`. Tiếng kêu là bản ghi CC0 từ freesound.org, nguồn từng tiếng trong `ma-nguon\tieng\NGUON.txt`.
+Phông chữ Be Vietnam Pro dùng theo giấy phép OFL, xem `ma-nguon\fonts\OFL.txt`. Tiếng kêu là bản ghi CC0 từ freesound.org, nguồn từng tiếng trong `ma-nguon\tieng\NGUON.txt`.
 
 ## Giới hạn (Windows)
 
