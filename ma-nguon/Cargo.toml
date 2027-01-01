@@ -1,6 +1,6 @@
 [package]
 name = "con-tro-chuot"
-version = "3.0.0"
+version = "3.0.1"
 edition = "2021"
 description = "Con vật 3D chạy theo con trỏ chuột, cho Windows và macOS"
 publish = false

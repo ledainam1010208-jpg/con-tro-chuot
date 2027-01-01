@@ -6,6 +6,8 @@ Con vật 3D chạy theo con trỏ chuột trên toàn màn hình, có bản Win
 
 **Tải về:** [bộ cài Windows](Windows/Cai-dat-Con-Tro-Chuot.exe) | [bản MacBook](MacBook/ConTroChuot-MacBook.zip) ([hướng dẫn cài trên Mac](MacBook/HUONG-DAN.txt))
 
+**Bản chính thức đầu tiên**, ngày 2/1/2027: Windows 3.0.0 và MacBook 3.0.1.
+
 | Thư mục | Nội dung |
 |---|---|
 | `Windows` | `Cai-dat-Con-Tro-Chuot.exe` để cài vào máy, hoặc `ConTroChuot.exe` để chạy thẳng không cần cài |

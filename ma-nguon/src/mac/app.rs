@@ -589,8 +589,8 @@ fn item(menu: Id, handler: Id, title: &str, t: isize) -> Id {
 
 fn submenu(menu: Id, title: &str) -> Id {
     let (i, sub) = (item(menu, NIL, title, 0), new("NSMenu"));
-    send!(i, "setSubmenu:", sub);
     send!(i, "setAction:", NIL);
+    send!(i, "setSubmenu:", sub); // gắn sau cùng: macOS đặt hành động mở menu con ở bước này, xóa đi thì mục bị mờ
     sub
 }
 
