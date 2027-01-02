@@ -12,8 +12,13 @@ CÀI ĐẶT
 
    Dòng này tự chọn đúng bản cho chip của máy, chép ứng dụng vào thư mục Applications và mở lên.
    Nếu macOS hỏi cho phép Terminal truy cập thư mục Downloads, chọn Allow (Cho phép).
+   Nếu macOS chặn lúc dán với dòng "Possible malware, Paste blocked" (Có thể là phần mềm độc hại, đã chặn tác vụ dán),
+   chọn Paste Anyway (Vẫn dán). Từ macOS 26.4, máy cảnh báo như vậy khi người ít dùng Terminal dán lệnh.
 
-Vì sao cần Terminal: ứng dụng tự làm, chưa đăng ký với Apple, nên nhấp đúp trực tiếp có thể bị macOS chặn.
+Vì sao cần Terminal: ứng dụng tự làm, chưa đăng ký với Apple. Nhấp đúp trực tiếp thì macOS báo ứng dụng bị hỏng
+(is damaged) và mời bỏ vào Thùng rác, dù tệp không hỏng. Lỡ gặp thì chọn Cancel (Hủy) rồi cài bằng dòng lệnh trên.
+
+Hướng dẫn có hình: https://github.com/ledainam1010208-jpg/con-tro-chuot/tree/main/MacBook
 
 SỬ DỤNG
 - Mở ứng dụng là hiện cửa sổ Con Trỏ Chuột. Chọn con nào thì con đó ra ngoài chạy theo chuột, các con còn lại ngồi nhà.

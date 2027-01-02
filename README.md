@@ -4,7 +4,7 @@ Con vật 3D chạy theo con trỏ chuột trên toàn màn hình, có bản Win
 
 ![Cửa sổ Con Trỏ Chuột: các con vật ngồi trên nền gạch bông](so-sanh/giao-dien.png)
 
-**Tải về:** [bộ cài Windows](Windows/Cai-dat-Con-Tro-Chuot.exe) | [bản MacBook](MacBook/ConTroChuot-MacBook.zip) ([hướng dẫn cài trên Mac](MacBook/HUONG-DAN.txt))
+**Tải về:** [bộ cài Windows](https://github.com/ledainam1010208-jpg/con-tro-chuot/raw/main/Windows/Cai-dat-Con-Tro-Chuot.exe) | [bản MacBook](https://github.com/ledainam1010208-jpg/con-tro-chuot/raw/main/MacBook/ConTroChuot-MacBook.zip) ([hướng dẫn cài trên Mac](MacBook/README.md))
 
 Bản đang cho tải: **3.1.0** cho cả Windows và MacBook, thêm khẩu súng.
 
@@ -13,7 +13,7 @@ Bản đang cho tải: **3.1.0** cho cả Windows và MacBook, thêm khẩu sún
 | Thư mục | Nội dung |
 |---|---|
 | `Windows` | `Cai-dat-Con-Tro-Chuot.exe` để cài vào máy, hoặc `ConTroChuot.exe` để chạy thẳng không cần cài |
-| `MacBook` | `ConTroChuot-MacBook.zip` cho chip Apple và Intel, cùng `HUONG-DAN.txt` |
+| `MacBook` | `ConTroChuot-MacBook.zip` cho chip Apple và Intel, cùng [hướng dẫn có hình](MacBook/README.md). `HUONG-DAN.txt` là bản chữ, có sẵn trong gói |
 | `ma-nguon` | Mã nguồn cả hai bản |
 | `so-sanh` | Ảnh giao diện, các con vật và hiệu ứng |
 
@@ -42,7 +42,9 @@ Chỉ muốn dùng thử, không cài: tải và mở [ConTroChuot.exe](https://
 
 ### MacBook
 
-Đã chạy thử trên máy Mac của GitHub: chip M1 với macOS 15 và 26, chip Intel với macOS 15. Chưa thử cuộn bằng trackpad thật và nhiều màn hình.
+Đã chạy thử trên máy Mac của GitHub: chip Apple với macOS 15, 26 và 27, chip Intel với macOS 15. Chưa thử cuộn bằng trackpad thật và nhiều màn hình.
+
+Chưa quen dùng Terminal hoặc gặp trục trặc thì xem [hướng dẫn từng bước có hình](MacBook/README.md). Làm nhanh:
 
 1. [Tải gói cài](https://github.com/ledainam1010208-jpg/con-tro-chuot/raw/main/MacBook/ConTroChuot-MacBook.zip) vào mục Downloads rồi nhấp đúp để giải nén.
 2. Mở Terminal, dán dòng sau rồi nhấn Return:
@@ -52,8 +54,6 @@ Chỉ muốn dùng thử, không cài: tải và mở [ConTroChuot.exe](https://
 3. Cửa sổ Con Trỏ Chuột tự hiện khi cài xong. Những lần sau, mở **ConTroChuot** trong thư mục Applications.
 
 **Đã đóng cửa sổ?** Nhấp biểu tượng con vật trên thanh menu, góc phải trên màn hình, chọn **Mở bảng điều khiển**. Muốn tắt hẳn, chọn **Thoát hẳn**.
-
-Chi tiết hơn trong [HUONG-DAN.txt](MacBook/HUONG-DAN.txt).
 
 ![Cửa sổ Con Trỏ Chuột trên MacBook](so-sanh/giao-dien-mac.png)
 
