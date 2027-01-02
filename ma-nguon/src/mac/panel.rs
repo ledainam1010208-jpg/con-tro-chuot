@@ -430,7 +430,7 @@ impl Panel {
         let Some(c) = self.content() else { return };
         let (a, looks) = (app(), self.looks());
         let skin: Who = a.skin.get();
-        let headline = if a.paused.get() { "Cả nhà đang nghỉ".into() } else { format!("{} đang chạy theo con trỏ của bạn", skin.name) };
+        let headline = if a.paused.get() { "Cả nhà đang nghỉ".into() } else { skin.headline() };
         self.say(c.headline, rect(36.0, 28.0, 588.0, 66.0), &headline, &looks.title);
         self.say(c.size_text, SIZE_TEXT, &format!("{}%", a.size.get()), &looks.value);
         self.say(c.notice, NOTICE, a.problem.get().unwrap_or(""), &looks.warning);

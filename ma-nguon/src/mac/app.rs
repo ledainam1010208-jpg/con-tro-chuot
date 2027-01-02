@@ -544,6 +544,7 @@ impl App {
             Kind::Cat => "🐱",
             Kind::Dog => "🐶",
             Kind::Rabbit => "🐰",
+            Kind::Gun => "🔫",
         });
     }
 }

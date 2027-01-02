@@ -7,6 +7,7 @@ mod brain;
 mod choices;
 mod config;
 mod dot;
+mod gun;
 mod math;
 mod painter;
 mod renderer;

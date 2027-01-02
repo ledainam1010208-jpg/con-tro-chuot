@@ -1,4 +1,4 @@
-//! Năm con vật: dáng (Kind) và bộ lông. Màu được tính trên bề mặt 3D nên vằn và mảng xoay theo thân. Màu là 0xRRGGBB.
+//! Năm con vật và khẩu súng: dáng (Kind) và bộ lông. Màu được tính trên bề mặt 3D nên vằn và mảng xoay theo thân. Màu là 0xRRGGBB.
 
 use crate::math::{v3, V3};
 
@@ -7,6 +7,7 @@ pub enum Kind {
     Cat,
     Dog,
     Rabbit,
+    Gun,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -22,6 +23,7 @@ pub enum Part {
     Nose,
     Spark,
     Toy,
+    Gun,
 }
 
 pub struct Skin {
@@ -49,12 +51,13 @@ impl PartialEq for Skin {
     }
 }
 
-pub static ALL: [Skin; 5] = [
+pub static ALL: [Skin; 6] = [
     Skin { id: "den", name: "Mèo đen", kind: Kind::Cat, black: true, ring: 0xD09E54, iris: 0x5C300E, pupil: 0x0A0605, glint: 0xFAE2BE, ring_at: 0.70, iris_at: 0.50, glint_size: 0.032, wav: include_bytes!("../tieng/den.wav") },
     Skin { id: "cam", name: "Mèo cam", kind: Kind::Cat, black: false, ring: 0x3E2212, iris: 0x96BA4A, pupil: 0x0A0806, glint: 0xFAFAFA, ring_at: 0.84, iris_at: 0.52, glint_size: 0.032, wav: include_bytes!("../tieng/cam.wav") },
     Skin { id: "tam-the", name: "Mèo tam thể", kind: Kind::Cat, black: false, ring: 0x30221C, iris: 0xE2B03E, pupil: 0x0A0806, glint: 0xFAFAFA, ring_at: 0.84, iris_at: 0.52, glint_size: 0.032, wav: include_bytes!("../tieng/tam-the.wav") },
     Skin { id: "cho", name: "Chó", kind: Kind::Dog, black: false, ring: 0x301A0E, iris: 0x462614, pupil: 0x100A08, glint: 0xFAFAFA, ring_at: 0.80, iris_at: 0.52, glint_size: 0.075, wav: include_bytes!("../tieng/cho.wav") },
     Skin { id: "tho", name: "Thỏ", kind: Kind::Rabbit, black: false, ring: 0x3C2226, iris: 0x5C2C34, pupil: 0x180C10, glint: 0xFAFAFA, ring_at: 0.84, iris_at: 0.52, glint_size: 0.075, wav: include_bytes!("../tieng/tho.wav") },
+    Skin { id: "sung", name: "Khẩu súng", kind: Kind::Gun, black: false, ring: 0, iris: 0, pupil: 0, glint: 0, ring_at: 0.0, iris_at: 0.0, glint_size: 0.0, wav: include_bytes!("../tieng/sung.wav") },
 ];
 
 pub fn find(id: &str) -> Option<Who> {
@@ -78,6 +81,11 @@ fn within(p: V3, c: V3, r: V3) -> bool {
 }
 
 impl Skin {
+    /// Dòng đầu của bảng điều khiển.
+    pub fn headline(&self) -> String {
+        format!("{} đang {} theo con trỏ của bạn", self.name, if self.kind == Kind::Gun { "ngắm" } else { "chạy" })
+    }
+
     /// Màu cuộn len của từng con mèo.
     pub fn yarn_color(&self) -> u32 {
         if self.black { 0xDE4650 } else if self.id == "cam" { 0x4A8AD8 } else { 0xE56C9E }
@@ -89,6 +97,7 @@ impl Skin {
             _ if self.black => 0x4C4A56,
             Kind::Dog => COCOA,
             Kind::Rabbit => 0xD98C9A,
+            Kind::Gun => 0, // lỗ đạn có màu riêng
             Kind::Cat => if self.id == "cam" || foot % 3 == 0 { RUST } else { 0x4A4446 },
         }
     }
@@ -96,6 +105,9 @@ impl Skin {
     /// Màu lông tại một điểm. Đầu và tai: tọa độ quanh tâm đầu; phần còn lại: quanh giữa thân, x dọc sống lưng.
     /// nx là thành phần pháp tuyến hướng ra trước, u là vị trí 0..1 dọc theo chân, tai hoặc đuôi.
     pub fn paint(&self, part: Part, u: f64, x: f64, y: f64, z: f64, nx: f64) -> u32 {
+        if self.kind == Kind::Gun {
+            return 0x8E97A6; // con vật đang biến thành súng: lông quét thành màu thép
+        }
         let ay = y.abs();
         if part == Part::Nose {
             return if self.kind == Kind::Dog { 0x221A1A } else { 0xE58A8A };

@@ -225,13 +225,13 @@ fn ngoi_nghi_va_bat_day() {
 fn nam_tron_trong_man_hinh() {
     let (h, mut r) = (65.0, Renderer::new());
     for (x, y) in [0.0, 960.0, 1919.0].into_iter().flat_map(|x| [0.0, 600.0, 1199.0].map(|y| (x, y))) {
-        for deg in (0..360).step_by(45).map(f64::from) {
-            let (mut b, mut m) = (Brain::new(1, &ALL[0]), Input { l: 0.0, t: 0.0, r: 1920.0, b: 1200.0, ..mouse(h) });
+        for (deg, s) in (0..360).step_by(45).map(f64::from).flat_map(|deg| [(deg, &ALL[0]), (deg, &ALL[5])]) {
+            let (mut b, mut m) = (Brain::new(1, s), Input { l: 0.0, t: 0.0, r: 1920.0, b: 1200.0, ..mouse(h) });
             (m.x, m.y) = (x - deg.to_radians().cos() * 100.0, y - deg.to_radians().sin() * 100.0);
             go(&mut b, &mut m, 0.5, deg, 200.0 / h);
             go(&mut b, &mut m, 0.3, 0.0, 0.0);
             let out = (27.0 - b.center_x).max(b.center_x - 1893.0).max(40.0 - b.center_y).max(b.center_y - 1163.0) / h;
-            assert!(out < 0.02 && covered(&mut r, &b, h) < 0.02, "ở ({x}, {y}) tới từ {deg}°: lấn {out:.2}");
+            assert!(out < 0.02 && covered(&mut r, &b, h) < 0.02, "{} ở ({x}, {y}) tới từ {deg}°: lấn {out:.2}", s.name);
         }
     }
 }
@@ -243,7 +243,7 @@ fn dau_chan_dung_cho() {
         let dark = p.pixels.iter().enumerate().filter(|(_, c)| *c >> 24 > 90).map(|(i, _)| i % p.size);
         dark.clone().max().unwrap_or(0).saturating_sub(dark.min().unwrap_or(0)) > 11
     };
-    for s in &ALL {
+    for s in ALL.iter().filter(|s| s.kind != Kind::Gun) {
         let mut hind = false;
         for speed in [1.5, 4.0, 14.0] {
             let (mut b, mut m, mut t) = (Brain::new(1, s), mouse(h), Trail::new());
@@ -370,7 +370,7 @@ fn tu_choi_khi_vang_nguoi() {
             assert!((4.3..5.3).contains(&first), "{}: bắt đầu chơi sau {first:.1} giây", s.name);
             // Có người động vào giữa lúc chơi với đồ chơi: bỏ chơi ngay
             let mut wait = 0;
-            while !(b.play_t >= 0.0 && b.with_toy) && wait < 240 {
+            while !(b.play_t >= 0.0 && (b.with_toy || s.kind == Kind::Gun)) && wait < 240 {
                 go(&mut b, &mut m, 0.25, 0.0, 0.0);
                 wait += 1;
             }
@@ -384,13 +384,67 @@ fn tu_choi_khi_vang_nguoi() {
             });
             assert!(gone < 60 && b.play_t < 0.0 && b.pose.sit == 0.0 && b.pose.walk > 0.5, "{} hướng {deg}°: động chuột mà chưa bỏ chơi", s.name);
         }
-        assert!(toy && tease, "{}: thiếu một kiểu chơi", s.name);
+        assert!(toy != (s.kind == Kind::Gun) && tease, "{}: thiếu một kiểu chơi", s.name);
         // Con trỏ nằm trong ô nhập chữ thì không chơi
         let (mut b, mut m) = (Brain::new(5, s), mouse(h));
         go(&mut b, &mut m, 0.5, 0.0, 3.0);
         m.hide = true;
         go_with(&mut b, &mut m, 12.0, 0.0, 0.0, |b| assert!(b.play_t < 0.0));
     }
+}
+
+/// Khẩu súng: bấm bao nhiêu lần thì bắn bấy nhiêu phát, đúng chỗ bấm, xong thì im hẳn.
+#[test]
+fn sung_ban_moi_lan_bam() {
+    let (h, gun, mut r) = (104.0, find("sung").unwrap(), Renderer::new());
+    let holes = |t: &Trail| t.prints.iter().filter(|p| p.level > 0).count();
+    for deg in (0..360).step_by(15).map(f64::from) {
+        let (mut b, mut m, mut t) = (Brain::new(1, gun), mouse(h), Trail::new());
+        go(&mut b, &mut m, 0.6, deg, 4.0);
+        go(&mut b, &mut m, 1.5, 0.0, 0.0);
+        rig::draw(&mut r, &b.pose, h);
+        let quiet = r.pixels.clone();
+        // Nòng chĩa đúng vào con trỏ, báng ở dưới trừ khi chĩa gần thẳng đứng
+        let g = b.pose.gun;
+        let (ahead, side) = (b.pose.dot_x * g.aim.cos() + b.pose.dot_y * g.aim.sin(), b.pose.dot_x * g.aim.sin() - b.pose.dot_y * g.aim.cos());
+        assert!(ahead > 0.7 && (side - 0.107 * g.flip.cos()).abs() < 0.01, "hướng {deg}°: đường đạn lệch {side:.3}");
+        assert!(g.aim.cos().abs() < 0.35 || g.aim.cos() * g.flip.cos() > 0.0, "hướng {deg}°: súng lộn ngược");
+
+        let mut shoot = |b: &mut Brain, m: &mut Input, time: f64| {
+            let mut bright = 0;
+            m.clicks = 1;
+            go_with(b, m, time, 0.0, 0.0, |b| {
+                rig::draw(&mut r, &b.pose, h);
+                t.step(TICK, b, &r, h, true);
+                bright = bright.max(r.pixels.iter().filter(|&&p| p == 0xFFFFD45C).count());
+            });
+            (bright, holes(&t), t.prints.iter().rev().find(|p| p.level > 0).map_or((0.0, 0.0), |p| (p.x, p.y)))
+        };
+        let (bright, n, at) = shoot(&mut b, &mut m, 0.15);
+        assert!(bright > 60 && n == 1 && at == (m.x, m.y), "hướng {deg}°: {bright} điểm lửa, {n} lỗ đạn ở {at:?}");
+        assert!(shoot(&mut b, &mut m, 0.15).1 == 2 && b.shots == 2, "bấm đúp phải ra hai phát");
+        m.down = true;
+        assert!(shoot(&mut b, &mut m, 1.0).1 == 3 && b.shots == 3, "giữ nút chỉ ra một phát");
+        m.down = false;
+        go_with(&mut b, &mut m, 3.0, 0.0, 0.0, |b| t.step(TICK, b, &r, h, true));
+        assert!(holes(&t) == 0 && b.pose.gun.shot < 0.0 && !b.active, "hướng {deg}°: bắn xong chưa im");
+        rig::draw(&mut r, &b.pose, h);
+        b.pose.gun.chamber = g.chamber; // ổ đạn đã quay ba nấc, là nửa vòng
+        rig::draw(&mut r, &b.pose, h);
+        let changed = quiet.iter().zip(&r.pixels).filter(|(a, b)| a != b).count();
+        assert!(changed < 40, "hướng {deg}°: dáng nghỉ lệch {changed} điểm so với trước khi bắn");
+        // Trong ô nhập chữ thì súng đang ẩn, không để lại lỗ đạn
+        m.hide = true;
+        go(&mut b, &mut m, 0.3, 0.0, 0.0);
+        m.clicks = 1;
+        go_with(&mut b, &mut m, 0.2, 0.0, 0.0, |b| t.step(TICK, b, &r, h, true));
+        assert_eq!(holes(&t), 0, "bắn lúc đang ẩn mà có lỗ đạn");
+    }
+    // Con vật thì chỉ vỗ, không bắn
+    let (mut b, mut m) = (Brain::new(1, &ALL[1]), mouse(h));
+    m.clicks = 1;
+    go(&mut b, &mut m, 0.5, 0.0, 0.0);
+    assert!(b.shots == 0 && b.pose.gun.shot < 0.0);
 }
 
 /// Đường vuốt hai ngón ghi lại trên máy thật (touchpad cao 2742 đơn vị), mẫu cách nhau 0,1 giây, máy gửi khoảng 140 gói mỗi giây.

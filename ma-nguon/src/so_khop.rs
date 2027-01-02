@@ -120,7 +120,9 @@ fn khop_tung_diem_anh_voi_tep_chuan() {
     for (who, h) in [78.0, 104.0, 156.0, 104.0, 208.0].into_iter().enumerate() {
         play(&mut out, who, h);
     }
-    (0..ALL.len()).for_each(|who| sit(&mut out, who));
+    (0..5).for_each(|who| sit(&mut out, who));
+    play(&mut out, 5, 104.0); // khẩu súng có từ bản 3.1, xếp cuối để các dòng cũ giữ nguyên chỗ
+    sit(&mut out, 5);
     if std::env::var_os("GHI_CHUAN").is_some() {
         std::fs::write("src/chuan.txt", out.join("\n") + "\n").unwrap();
         return;

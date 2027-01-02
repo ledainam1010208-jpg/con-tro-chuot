@@ -69,7 +69,7 @@ impl Panel {
         let Some(f) = self.form.get() else { return };
         let a = app();
         let skin = a.skin.get();
-        f.set_text(HEADLINE, &if a.paused.get() { "Cả nhà đang nghỉ".into() } else { format!("{} đang chạy theo con trỏ của bạn", skin.name) });
+        f.set_text(HEADLINE, &if a.paused.get() { "Cả nhà đang nghỉ".into() } else { skin.headline() });
         f.set_text(tag::PAUSE, if a.paused.get() { "Tiếp tục" } else { "Tạm dừng" });
         f.set_text(SIZE_TEXT, &format!("{}%", a.size.get()));
         f.set_text(NOTICE, a.problem.get().unwrap_or(""));

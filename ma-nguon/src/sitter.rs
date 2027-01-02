@@ -68,6 +68,8 @@ impl Sitter {
         }
 
         let p = &mut self.pose;
+        // Khẩu súng nằm nghiêng trong nhà, nòng hơi ngó theo con trỏ và nhấc lên khi được rê tới
+        (p.gun.aim, p.gun.depth, p.gun.low) = (-0.10 + 0.5 * self.nod - 0.22 * ease(self.stand), 0.50 - 0.20 * self.look, 0.10 * (1.0 - ease(self.stand)));
         p.head_yaw = self.look;
         p.head_pitch = self.nod;
         p.sit = 1.0 - ease(self.stand);
@@ -100,7 +102,11 @@ impl Sitter {
 /// Dấu thứ i trong hàng dấu chân con vật để lại ở chỗ ngồi khi ra ngoài: hình, tâm dấu so với chỗ ngồi, độ rõ.
 pub fn track(skin: &Skin, i: usize, dpi: f64) -> (Print, f64, f64, f64) {
     let mut p = Print::default();
-    stamp(&mut p, skin, i % 4, 0.42, HEIGHT * 1.25 * dpi);
     let n = i as f64;
+    if skin.kind == Kind::Gun {
+        stamp(&mut p, skin, 0, n * 2.4, HEIGHT * 0.85 * dpi); // vài lỗ đạn rải rác
+        return (p, -42.0 + n * 17.0, -6.0 + if i % 2 == 0 { -11.0 } else { 11.0 }, 0.95);
+    }
+    stamp(&mut p, skin, i % 4, 0.42, HEIGHT * 1.25 * dpi);
     (p, -34.0 + n * 15.0, -12.0 + n * 6.0 + if i % 2 == 0 { -7.0 } else { 7.0 }, 0.95 - n * 0.12)
 }

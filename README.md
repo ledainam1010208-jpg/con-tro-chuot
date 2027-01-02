@@ -1,10 +1,12 @@
 # Con trỏ chuột
 
-Con vật 3D chạy theo con trỏ chuột trên toàn màn hình, có bản Windows 10/11 x64 và bản MacBook: mèo đen, mèo cam, mèo tam thể, chó hoặc thỏ.
+Con vật 3D chạy theo con trỏ chuột trên toàn màn hình, có bản Windows 10/11 x64 và bản MacBook: mèo đen, mèo cam, mèo tam thể, chó hoặc thỏ. Bản Windows còn có khẩu súng, mỗi lần bấm chuột là một phát bắn.
 
 ![Cửa sổ Con Trỏ Chuột: các con vật ngồi trên nền gạch bông](so-sanh/giao-dien.png)
 
 **Tải về:** [bộ cài Windows](Windows/Cai-dat-Con-Tro-Chuot.exe) | [bản MacBook](MacBook/ConTroChuot-MacBook.zip) ([hướng dẫn cài trên Mac](MacBook/HUONG-DAN.txt))
+
+Bản đang cho tải: **Windows 3.1.0** (thêm khẩu súng) và **MacBook 3.0.1** (chưa có khẩu súng).
 
 **Bản chính thức đầu tiên**, ngày 2/1/2027: Windows 3.0.0 và MacBook 3.0.1.
 
@@ -86,6 +88,21 @@ Riêng chó vẫy đuôi khi đi và khi ngồi; thỏ di chuyển bằng cách 
 
 ![Các con vật tự chơi với đồ chơi khi để yên chuột](so-sanh/tu-choi.png)
 
+### Khẩu súng
+
+Có từ bản 3.1.0. Chọn **Khẩu súng** trong hàng con vật thì súng đi theo và nòng luôn chĩa vào con trỏ.
+
+| Bạn làm | Khẩu súng làm |
+|---|---|
+| Bấm nút chính | Bắn một phát: nổ, giật, lóe lửa, tia đạn bay tới con trỏ, khói, và một lỗ đạn mờ dần trong khoảng 2 giây. Giữ nút cũng chỉ ra một phát |
+| Cuộn | Xoay vòng quanh ngón tay |
+| Để yên 5 giây | Tự múa súng |
+| Vào ô nhập chữ | Mờ đi, hiện lại khi rời ô |
+
+Tắt tiếng nổ bằng công tắc **Kêu khi bấm chuột**, tắt lỗ đạn bằng công tắc **Để lại dấu chân khi chạy**.
+
+![Khẩu súng ngắm theo các hướng, một phát bắn từ đầu tới cuối, và lúc tự múa](so-sanh/khau-sung.png)
+
 ## Khôi phục con trỏ (Windows)
 
 Con trỏ gốc tự trở lại khi tạm dừng, thoát, hoặc ứng dụng bị tắt đột ngột (có một tiến trình `ConTroChuot.exe` thứ hai chỉ để canh việc này). Nếu cả hai tiến trình cùng bị tắt và chấm đen còn lại, chạy:
@@ -128,11 +145,12 @@ Một trong các kiểm tra so từng điểm ảnh với tệp chuẩn `src\chu
 | Kích thước, tốc độ, nhịp vỗ, vòng lăn, thời gian dấu chân và đổi con | `config.rs` |
 | Màu lông, hoa văn | `skins.rs` |
 | Dáng từng loài | `rig.rs` |
+| Khẩu súng và hiệu ứng bắn | `gun.rs` |
 | Cách cư xử: đi, ngồi, vỗ, lăn, tự chơi | `brain.rs` |
 | Cửa sổ điều khiển | `win\panel.rs`, `mac\panel.rs` |
 | Cửa sổ cài đặt (Windows) | `win\setup.rs` |
 
-Phông chữ Be Vietnam Pro dùng theo giấy phép OFL, xem `ma-nguon\fonts\OFL.txt`. Tiếng kêu là bản ghi CC0 từ freesound.org, nguồn từng tiếng trong `ma-nguon\tieng\NGUON.txt`.
+Phông chữ Be Vietnam Pro dùng theo giấy phép OFL, xem `ma-nguon\fonts\OFL.txt`. Tiếng kêu là bản ghi CC0 từ freesound.org, riêng tiếng súng tự tạo bằng phép tính; nguồn từng tiếng trong `ma-nguon\tieng\NGUON.txt`.
 
 ## Giới hạn (Windows)
 

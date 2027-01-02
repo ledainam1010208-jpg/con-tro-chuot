@@ -38,7 +38,7 @@ pub fn run(app: Vec<u8>) -> i32 {
         item(BOOT, Face::Switch(&[]), [36.0, 356.0, 432.0, 26.0], "Tự chạy khi mở máy"),
         item(GO, Face::Main, [36.0, 408.0, 140.0, 39.0], "Cài đặt"),
     ];
-    let plan = Plan { title: "Cài Con Trỏ Chuột", w: 504.0, h: 475.0, house_h: 200.0, house_rise: 60.0, feet: 168.0, seat_from: 20.0, seed: |i| ALL[i].name.chars().count() as i32 * 5, items };
+    let plan = Plan { title: "Cài Con Trỏ Chuột", w: 504.0, h: 475.0, house_h: 200.0, house_rise: 60.0, feet: 168.0, seat_from: 30.0, seed: |i| ALL[i].name.chars().count() as i32 * 5, items };
     let f = Form::open(plan, s);
     s.form.set(Some(f));
     f.set_on(DESKTOP, true);

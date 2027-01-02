@@ -5,8 +5,9 @@ use crate::config::WINDOW_SIZE;
 use crate::math::{v3, V3};
 use crate::skins::{Part, Who, ALL};
 
-const MAX_BALLS: usize = 1400;
-const SPARK_COLORS: [u32; 4] = [0xFFD45C, 0xFFFFFF, 0xFFA0B8, 0x90DAFF];
+const MAX_BALLS: usize = 2400; // nhiều nhất là khẩu súng lúc lóe lửa
+const SPARK_COLORS: [u32; 6] = [0xFFD45C, 0xFFFFFF, 0xFFA0B8, 0x90DAFF, 0xFF8A2A, 0xD4D6DC]; // bốn màu đốm sáng, lửa, khói
+const GUN_COLORS: [u32; 5] = [0x9AA4B4, 0x5C6474, 0xA8642E, 0xE2B24E, 0x17171B]; // thép, thép sẫm, gỗ, đồng, lỗ nòng
 
 #[derive(Clone, Copy)]
 struct Ball {
@@ -352,6 +353,12 @@ impl Renderer {
         if ball.part == Part::Toy {
             let m = v3((x - bx) * ir, (y - by) * ir, (z - bz) * ir);
             return sum.add(self.toy_color(ball.along as i32, m), (0.58 + 0.22 * (m.dot(self.light) + 1.0)) * (0.84 + 0.16 * f64::min(1.0, m.z * 2.0)));
+        }
+        if ball.part == Part::Gun {
+            let m = v3((x - bx) * ir, (y - by) * ir, (z - bz) * ir);
+            let (l, what) = (m.dot(self.light), ball.along as usize);
+            sum.add(GUN_COLORS[what], (0.50 + 0.27 * (l + 1.0)) * (0.78 + 0.22 * f64::min(1.0, m.z * 2.0)));
+            return sum.add(0xFFFFFF, if what == 2 { 0.10 } else { 0.42 } * l.max(0.0).powi(18)); // kim loại bóng, gỗ chỉ hơi bóng
         }
         let mut skin = self.skin;
         if let Some(next) = self.next {

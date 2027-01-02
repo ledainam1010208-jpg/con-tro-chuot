@@ -1,6 +1,7 @@
-//! Khung xương 3D, dùng chung cho mèo, chó và thỏ. Trục thân: x tới trước, y sang trái, z lên trên, đơn vị H.
+//! Khung xương 3D, dùng chung cho mèo, chó và thỏ. Khẩu súng có tệp riêng là gun.rs. Trục thân: x tới trước, y sang trái, z lên trên, đơn vị H.
 
 use crate::config::DOT_DIAMETER;
+use crate::gun::{self, Gun};
 use crate::math::{lerp, v3, PI, V3};
 use crate::renderer::{Renderer, Shadow};
 use crate::skins::{Kind, Part, Skin, Who};
@@ -48,6 +49,7 @@ pub struct Pose {
     pub toy_left: f64,
     pub wipe: f64, // tiến độ quét lông và đốm sáng, 0..1
     pub spark: f64,
+    pub gun: Gun,
 }
 
 impl Pose {
@@ -55,7 +57,7 @@ impl Pose {
         Pose {
             yaw: 0.0, head_yaw: 0.0, head_pitch: 0.0, phase: 0.0, walk: 0.0, run: 0.0, sit: 0.0, curl: 0.0, roll: 0.0, wind: 0.0, strike: 0.0, paw: 1.0, tail_swing: 0.0, tail_flick: 0.0,
             lid: 1.0, dot_x: 0.0, dot_y: 0.0, skin, next: None, aim_x: 0.0, aim_y: 0.0, crouch: 0.0, wiggle: 0.0, eat: 0.0, toy: Toy::None, toy_at: V3::default(), toy_dir: 0.0, toy_roll: 0.0,
-            toy_size: 0.0, toy_left: 0.0, wipe: 0.0, spark: 0.0,
+            toy_size: 0.0, toy_left: 0.0, wipe: 0.0, spark: 0.0, gun: Gun::new(),
         }
     }
 
@@ -69,7 +71,7 @@ impl Pose {
 }
 
 const BALL_Z: f64 = 0.335;
-const GROW: f64 = 1.07;
+pub const GROW: f64 = 1.07;
 const ELEV: f64 = 24.0 * PI / 180.0; // máy quay nhìn hơi chếch từ trên xuống
 
 fn sin_e() -> f64 {
@@ -163,6 +165,7 @@ pub fn draw(r: &mut Renderer, p: &Pose, hpx: f64) {
     r.next = p.next;
     r.wipe = p.wipe;
     let j = match skin.kind {
+        Kind::Gun => return gun::draw(r, p),
         Kind::Cat => &CAT,
         Kind::Dog => &DOG,
         Kind::Rabbit => &RABBIT,
@@ -214,17 +217,7 @@ pub fn draw(r: &mut Renderer, p: &Pose, hpx: f64) {
         draw_tail(r, v, p, hip, r_hip, skin.kind == Kind::Dog);
     }
 
-    // Đốm sáng bắn ra khi đổi con, một nửa bay phía sau
-    if p.spark > 0.0 {
-        for i in 0..14 {
-            let third = (i % 3) as f64;
-            let a = i as f64 * 2.0 * PI / 14.0 + 0.35 * third;
-            let go = 1.0 - (1.0 - p.spark) * (1.0 - p.spark);
-            let far = 0.30 + (0.42 + 0.14 * third) * go;
-            let at = v3(a.cos() * far, a.sin() * far * 0.9 + (0.5 - BALL_Z) * v.cos_e - 0.10 * go, if i % 2 == 0 { 0.7 } else { -0.7 });
-            r.ball(at, (0.030 + 0.014 * (i % 2) as f64) * (1.0 - p.spark).sqrt(), Part::Spark, (i % 4) as f64);
-        }
-    }
+    burst(r, p);
 
     // Bóng: elip mềm nằm trên mặt đất, lệch nhẹ sang phải như đèn trong video, co lại khi mèo nhấc người.
     r.ground_sin = v.sin_e * GROW;
@@ -236,6 +229,21 @@ pub fn draw(r: &mut Renderer, p: &Pose, hpx: f64) {
     };
     r.sheen = 0.5 + 0.5 * p.curl;
     r.end();
+}
+
+/// Đốm sáng bắn ra khi đổi con, một nửa bay phía sau.
+pub fn burst(r: &mut Renderer, p: &Pose) {
+    if p.spark <= 0.0 {
+        return;
+    }
+    for i in 0..14 {
+        let third = (i % 3) as f64;
+        let a = i as f64 * 2.0 * PI / 14.0 + 0.35 * third;
+        let go = 1.0 - (1.0 - p.spark) * (1.0 - p.spark);
+        let far = 0.30 + (0.42 + 0.14 * third) * go;
+        let at = v3(a.cos() * far, a.sin() * far * 0.9 + (0.5 - BALL_Z) * cos_e() - 0.10 * go, if i % 2 == 0 { 0.7 } else { -0.7 });
+        r.ball(at, (0.030 + 0.014 * (i % 2) as f64) * (1.0 - p.spark).sqrt(), Part::Spark, (i % 4) as f64);
+    }
 }
 
 fn strike_point(p: &Pose, v: &View) -> V3 {
@@ -360,7 +368,7 @@ fn draw_head(r: &mut Renderer, v: &View, p: &Pose, h: V3, dip: f64, skin: &Skin)
             }
             EyePlace { side: 0.66, up: 0.10, front: 0.74, base: 0.034, out: 0.158, size: 0.046 }
         }
-        Kind::Cat => {
+        _ => {
             // Sọ hơi dẹt ngang, má và mõm nhỏ
             skull(h + l * 0.046, 0.186, h - l * 0.046, 0.186);
             skull(h + l * 0.055 - u * 0.045 + f * 0.030, 0.165, h - l * 0.055 - u * 0.045 + f * 0.030, 0.165);
