@@ -357,6 +357,7 @@ impl Panel {
         let size_text = label(SIZE_TEXT);
         let slider = add(send!(send!(class("NSSlider"), "alloc"), "initWithFrame:", rect(34.0, 401.0, 304.0, 40.0)));
         send!(slider, "setCell:", temp("ConTroChuotSliderCell"));
+        send!(slider, "setClipsToBounds:", false); // ở hai đầu thanh, núm lấn ra ngoài khung vài điểm
         send!(slider, "setMinValue:", SIZES[0] as f64);
         send!(slider, "setMaxValue:", SIZES[SIZES.len() - 1] as f64);
         send!(slider, "setNumberOfTickMarks:", SIZES.len() as isize);

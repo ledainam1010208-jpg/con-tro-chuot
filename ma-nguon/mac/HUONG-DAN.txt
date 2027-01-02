@@ -19,6 +19,8 @@ SỬ DỤNG
 - Mở ứng dụng là hiện cửa sổ Con Trỏ Chuột. Chọn con nào thì con đó ra ngoài chạy theo chuột, các con còn lại ngồi nhà.
 - Ở dưới là kích thước và bốn công tắc: để lại dấu chân, kêu khi bấm chuột, đổi con trỏ thành chấm đen, tự chạy khi mở máy.
 - Mỗi lần bấm chuột, con vật kêu một tiếng. Cần yên lặng thì tắt công tắc Kêu khi bấm chuột.
+- Chọn Khẩu súng thì nòng luôn chĩa vào con trỏ, mỗi lần bấm chuột là một phát bắn kèm tiếng nổ. Công tắc Kêu khi bấm chuột
+  cũng tắt tiếng nổ; công tắc Để lại dấu chân khi chạy cũng tắt lỗ đạn.
 - Đóng cửa sổ thì con vật vẫn chạy. Mở lại: nhấp biểu tượng con vật trên thanh menu (góc phải trên màn hình), chọn
   Mở bảng điều khiển. Hoặc mở ConTroChuot trong thư mục Applications. Ứng dụng không có biểu tượng ở Dock.
 - Tắt hẳn: chọn Thoát hẳn trong cửa sổ hoặc trong menu.

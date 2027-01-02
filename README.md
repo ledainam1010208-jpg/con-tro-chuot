@@ -1,12 +1,12 @@
 # Con trỏ chuột
 
-Con vật 3D chạy theo con trỏ chuột trên toàn màn hình, có bản Windows 10/11 x64 và bản MacBook: mèo đen, mèo cam, mèo tam thể, chó hoặc thỏ. Bản Windows còn có khẩu súng, mỗi lần bấm chuột là một phát bắn.
+Con vật 3D chạy theo con trỏ chuột trên toàn màn hình, có bản Windows 10/11 x64 và bản MacBook: mèo đen, mèo cam, mèo tam thể, chó hoặc thỏ. Ngoài các con vật còn có khẩu súng, mỗi lần bấm chuột là một phát bắn.
 
 ![Cửa sổ Con Trỏ Chuột: các con vật ngồi trên nền gạch bông](so-sanh/giao-dien.png)
 
 **Tải về:** [bộ cài Windows](Windows/Cai-dat-Con-Tro-Chuot.exe) | [bản MacBook](MacBook/ConTroChuot-MacBook.zip) ([hướng dẫn cài trên Mac](MacBook/HUONG-DAN.txt))
 
-Bản đang cho tải: **Windows 3.1.0** (thêm khẩu súng) và **MacBook 3.0.1** (chưa có khẩu súng).
+Bản đang cho tải: **3.1.0** cho cả Windows và MacBook, thêm khẩu súng.
 
 **Bản chính thức đầu tiên**, ngày 2/1/2027: Windows 3.0.0 và MacBook 3.0.1.
 
